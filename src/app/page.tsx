@@ -1,7 +1,7 @@
 import { ArrowRight, Clock, PackageSearch, ShieldCheck, Star } from "lucide-react";
 import Link from "next/link";
 import { CategoryGrid } from "@/components/CategoryGrid";
-import { HeroSlider } from "@/components/HeroSlider";
+import { ImmersiveAisle } from "@/components/immersive/ImmersiveAisle";
 import { ProductCard } from "@/components/ProductCard";
 import {
   categories,
@@ -17,7 +17,7 @@ export default function HomePage() {
 
   return (
     <>
-      <HeroSlider />
+      <ImmersiveAisle />
 
       <section className="section" id="categories">
         <div className="section-heading">
