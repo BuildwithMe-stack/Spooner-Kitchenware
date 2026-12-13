@@ -17,27 +17,42 @@ export type ChapterRange = {
 
 export const FADE = 0.025;
 
-export const HERO_END = 0.12;
-export const FLYOVER_END = 0.22;
-export const STOPS_START = 0.24;
-export const FINALE_START = 0.86;
+export type Timeline = {
+  heroEnd: number;
+  flyoverEnd: number;
+  stopsStart: number;
+  finaleStart: number;
+};
+
+/**
+ * Beat boundaries. With no product stops the entry is a short pot reveal
+ * that flies straight to the logo; each stop adds an aisle stretch.
+ */
+export function timeline(stopCount: number): Timeline {
+  if (stopCount === 0) {
+    return { heroEnd: 0.3, flyoverEnd: 0.5, stopsStart: 0.52, finaleStart: 0.62 };
+  }
+  return { heroEnd: 0.12, flyoverEnd: 0.22, stopsStart: 0.24, finaleStart: 0.86 };
+}
 
 /** Stops share the aisle stretch evenly; the camera dwells mid-stop. */
 export function stopWindow(index: number, count: number) {
-  const span = (FINALE_START - STOPS_START) / Math.max(1, count);
-  const base = STOPS_START + index * span;
+  const t = timeline(count);
+  const span = (t.finaleStart - t.stopsStart) / Math.max(1, count);
+  const base = t.stopsStart + index * span;
   const arrive = base + span * 0.3;
   const leave = base + span * 0.72;
   return { base, arrive, leave };
 }
 
 export function chapterRanges(stopCount: number): ChapterRange[] {
-  const ranges: ChapterRange[] = [{ start: 0, end: HERO_END }];
+  const t = timeline(stopCount);
+  const ranges: ChapterRange[] = [{ start: 0, end: t.heroEnd }];
   for (let i = 0; i < stopCount; i += 1) {
     const { arrive, leave } = stopWindow(i, stopCount);
     ranges.push({ start: arrive - 0.02, end: leave + 0.02 });
   }
-  ranges.push({ start: FINALE_START + 0.05, end: 1 });
+  ranges.push({ start: t.finaleStart + 0.05, end: 1 });
   return ranges;
 }
 

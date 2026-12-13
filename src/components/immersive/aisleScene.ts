@@ -1,14 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { AisleStop } from "@/lib/immersiveMedia";
-import {
-  FINALE_START,
-  FLYOVER_END,
-  HERO_END,
-  clamp01,
-  smootherstep,
-  stopWindow
-} from "./aisleTimeline";
+import { clamp01, smootherstep, stopWindow, timeline } from "./aisleTimeline";
 
 type Pose = { p: number; pos: THREE.Vector3; target: THREE.Vector3 };
 
@@ -74,6 +67,10 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
     disposables.push(item);
     return item;
   };
+
+  const { heroEnd: HERO_END, flyoverEnd: FLYOVER_END, finaleStart: FINALE_START } = timeline(
+    options.stops.length
+  );
 
   // ---------- Floor and aisle shelving ----------
   const aisleLength = Math.abs(FIRST_STOP_Z) + STOP_GAP * (options.stops.length + 1) + 12;
@@ -327,7 +324,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
     panels.push({ group: makePanel(textures[index], 1), side, z });
   });
 
-  const finaleZ = FIRST_STOP_Z - options.stops.length * STOP_GAP - 3;
+  const finaleZ = FIRST_STOP_Z - Math.max(1, options.stops.length) * STOP_GAP - 3;
   const logoTexture = track(loader.load(options.logoSrc));
   logoTexture.colorSpace = THREE.SRGBColorSpace;
   const logo = new THREE.Mesh(
@@ -485,8 +482,6 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
   layout(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
   kick();
   videoObserver();
-  // If there were no textures to load (no stops), report ready immediately.
-  if (options.stops.length === 0) options.onReady();
 
   return {
     setProgress(p) {

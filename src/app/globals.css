@@ -1740,7 +1740,7 @@ legend {
 /* ---------- Immersive 3D aisle (homepage) ---------- */
 .aisle {
   background: #ffffff;
-  height: calc((var(--aisle-stops) + 2) * 110svh);
+  height: calc((var(--aisle-stops) + 2) * 100svh);
   position: relative;
 }
 
@@ -2094,4 +2094,8 @@ legend {
   .aisle-scroll-cue {
     animation: none;
   }
+}
+
+.aisle-nav[hidden] {
+  display: none;
 }

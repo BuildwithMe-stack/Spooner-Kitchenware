@@ -26,31 +26,18 @@ export type AisleStop = {
 
 export const instagramUrl = "https://www.instagram.com/spoonerkitchenware/";
 
-export const aisleStops: AisleStop[] = [
-  {
-    id: "cookware",
-    eyebrow: "Aisle 01 · Cookware",
-    title: "Stainless that outlasts the rush.",
-    text: "Stock pots, saucepans and nonstick pans for home kitchens and busy restaurant lines.",
-    href: "/shop?category=pots-pans",
-    cta: "Shop pots & pans",
-    media: {
-      kind: "image",
-      src: "/immersive/cookware.webp",
-      alt: "Stainless stock pots, saucepans and frying pans on a dark counter"
-    }
-  },
-  {
-    id: "tableware",
-    eyebrow: "Aisle 02 · Tableware",
-    title: "Set a table people remember.",
-    text: "Stoneware plates, bowls, mugs and glassware, sold by the piece or by the case.",
-    href: "/shop?category=plates",
-    cta: "Shop plates & mugs",
-    media: {
-      kind: "image",
-      src: "/immersive/tableware.webp",
-      alt: "Stacked stoneware plates, bowls and mugs on wooden shelves"
-    }
-  }
-];
+/**
+ * Product stops along the aisle, between the pot reveal and the logo.
+ * Left empty for a short entry. Add one to bring a stop back, e.g.
+ *
+ *   {
+ *     id: "cookware",
+ *     eyebrow: "Aisle 01 · Cookware",
+ *     title: "Stainless that outlasts the rush.",
+ *     text: "Stock pots, saucepans and nonstick pans for every kitchen.",
+ *     href: "/shop?category=pots-pans",
+ *     cta: "Shop pots & pans",
+ *     media: { kind: "image", src: "/immersive/cookware.webp", alt: "Stainless cookware" }
+ *   }
+ */
+export const aisleStops: AisleStop[] = [];

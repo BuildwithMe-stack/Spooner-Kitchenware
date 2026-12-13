@@ -271,7 +271,7 @@ export function ImmersiveAisle() {
           </div>
         </div>
 
-        <nav className="aisle-nav" aria-label="Aisle chapters">
+        <nav className="aisle-nav" aria-label="Aisle chapters" hidden={aisleStops.length === 0}>
           {chapterLabels.map((label, index) => (
             <button
               key={label}
