@@ -4,7 +4,7 @@ import { Heart, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCommerce } from "@/lib/commerce";
-import { formatPrice, type Product } from "@/lib/data";
+import { formatPrice, whatsAppUrl, type Product } from "@/lib/data";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addToCart, isWishlisted, toggleWishlist } = useCommerce();
@@ -55,6 +55,12 @@ export function ProductCard({ product }: { product: Product }) {
             Add
           </button>
         </div>
+        <a
+          className="card-whatsapp"
+          href={`${whatsAppUrl}?text=${encodeURIComponent(`Hi Spooner, I'd like to order: ${product.name} (${product.sku})`)}`}
+        >
+          Order on WhatsApp
+        </a>
       </div>
     </article>
   );

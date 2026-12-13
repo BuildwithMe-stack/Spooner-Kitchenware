@@ -2288,6 +2288,160 @@ legend {
 @media (min-width: 880px) {
   .home-hero-card {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    min-height: 520px;
+    min-height: 420px;
+  }
+}
+
+/* Clean catalogue homepage */
+.promise-strip {
+  border: 1px solid #ece8e2;
+  border-radius: 12px;
+  border-top: 4px solid var(--orange);
+  display: grid;
+  gap: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 18px auto 0;
+  width: var(--page);
+}
+
+.promise-strip > div {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.promise-strip > div + div {
+  border-left: 1px solid #ece8e2;
+}
+
+.promise-strip svg {
+  color: var(--orange);
+  flex: 0 0 auto;
+}
+
+.promise-strip strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.promise-strip small {
+  color: var(--muted);
+}
+
+.catalogue-section .section-heading p {
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+
+.catalogue-toolbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 18px;
+}
+
+.switch {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 800;
+  gap: 10px;
+}
+
+.switch input {
+  accent-color: var(--orange);
+  height: 20px;
+  width: 20px;
+}
+
+.card-whatsapp {
+  color: #15803d;
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin-top: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.order-band {
+  align-items: center;
+  background: var(--soft-orange);
+  border: 1px solid #f6d6c3;
+  border-radius: 18px;
+  display: grid;
+  gap: 20px;
+  margin: 10px auto 0;
+  padding: clamp(24px, 4vw, 44px);
+  width: var(--page);
+}
+
+.order-band h2 {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  line-height: 1.05;
+  margin: 8px 0 0;
+}
+
+.order-band p {
+  color: #4b5259;
+  line-height: 1.6;
+  margin: 12px 0 0;
+  max-width: 560px;
+}
+
+@media (min-width: 880px) {
+  .order-band {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 879px) {
+  .promise-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .promise-strip > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .promise-strip > div:nth-child(n + 3) {
+    border-top: 1px solid #ece8e2;
+  }
+}
+
+@media (max-width: 619px) {
+  .promise-strip > div {
+    padding: 12px;
+  }
+}
+
+/* No motion: catalogue stays still. */
+.product-card:hover .product-image {
+  transform: none;
+}
+
+.product-image {
+  transition: none;
+}
+
+.card-buy {
+  flex-wrap: wrap;
+}
+
+.card-buy .price-row {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+@media (max-width: 619px) {
+  .card-buy .price-row strong {
+    font-size: 1.05rem;
+  }
+
+  .card-add {
+    justify-content: center;
+    width: 100%;
   }
 }
