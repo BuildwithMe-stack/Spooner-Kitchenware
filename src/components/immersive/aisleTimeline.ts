@@ -20,23 +20,24 @@ export const FADE = 0.025;
 export const HERO_END = 0.12;
 export const FLYOVER_END = 0.22;
 export const STOPS_START = 0.24;
-export const STOP_SPAN = 0.155;
-export const FINALE_START = 0.9;
+export const FINALE_START = 0.86;
 
-export function stopWindow(index: number) {
-  const base = STOPS_START + index * STOP_SPAN;
-  const arrive = base + 0.045;
-  const leave = arrive + 0.07;
+/** Stops share the aisle stretch evenly; the camera dwells mid-stop. */
+export function stopWindow(index: number, count: number) {
+  const span = (FINALE_START - STOPS_START) / Math.max(1, count);
+  const base = STOPS_START + index * span;
+  const arrive = base + span * 0.3;
+  const leave = base + span * 0.72;
   return { base, arrive, leave };
 }
 
 export function chapterRanges(stopCount: number): ChapterRange[] {
   const ranges: ChapterRange[] = [{ start: 0, end: HERO_END }];
   for (let i = 0; i < stopCount; i += 1) {
-    const { arrive, leave } = stopWindow(i);
+    const { arrive, leave } = stopWindow(i, stopCount);
     ranges.push({ start: arrive - 0.02, end: leave + 0.02 });
   }
-  ranges.push({ start: FINALE_START + 0.03, end: 1 });
+  ranges.push({ start: FINALE_START + 0.05, end: 1 });
   return ranges;
 }
 

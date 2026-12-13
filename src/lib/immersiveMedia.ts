@@ -52,31 +52,5 @@ export const aisleStops: AisleStop[] = [
       src: "/immersive/tableware.webp",
       alt: "Stacked stoneware plates, bowls and mugs on wooden shelves"
     }
-  },
-  {
-    id: "tools",
-    eyebrow: "Aisle 03 · Knives & tools",
-    title: "Sharp edges. Sure grips.",
-    text: "Chef knives, boards, whisks, tongs and the small tools every prep station needs.",
-    href: "/shop?category=kitchen-tools",
-    cta: "Shop kitchen tools",
-    media: {
-      kind: "image",
-      src: "/immersive/tools.webp",
-      alt: "Knife block, chopping boards and utensils in steel holders"
-    }
-  },
-  {
-    id: "appliances",
-    eyebrow: "Aisle 04 · Appliances & storage",
-    title: "Counter power, pantry order.",
-    text: "Blenders, kettles, toasters, airtight containers and bakeware to finish the kitchen.",
-    href: "/shop?category=electrical-appliances",
-    cta: "Shop appliances",
-    media: {
-      kind: "image",
-      src: "/immersive/appliances.webp",
-      alt: "Blender, kettle, toaster and glass storage containers on a counter"
-    }
   }
 ];

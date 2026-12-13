@@ -3,17 +3,17 @@
   --orange-dark: #c94f12;
   --black: #111111;
   --white: #ffffff;
-  --ink: #ede8df;
-  --muted: #b8ad9e;
-  --line: #342d25;
-  --soft: #1c1916;
-  --soft-orange: #2f1e15;
-  --surface: #171512;
-  --surface-raised: #211d18;
+  --ink: #1f2328;
+  --muted: #68717c;
+  --line: #e6e8ec;
+  --soft: #f7f8fa;
+  --soft-orange: #fff1e9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
   --success: #168253;
   --blue: #2157a3;
   --radius: 8px;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  --shadow: 0 18px 50px rgba(17, 17, 17, 0.09);
   --page: min(1180px, calc(100vw - 32px));
 }
 
@@ -28,7 +28,7 @@ html {
 
 body {
   margin: 0;
-  background: #120f0c;
+  background: var(--white);
   color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
   min-width: 320px;
@@ -1707,7 +1707,7 @@ legend {
   }
 }
 
-/* Warmer retail theme overrides */
+/* Logo styling */
 .logo-link {
   gap: 10px;
 }
@@ -1736,158 +1736,10 @@ legend {
   text-transform: uppercase;
 }
 
-.site-header {
-  background: rgba(18, 15, 12, 0.96);
-}
-
-.top-bar,
-.site-footer {
-  background: #080706;
-}
-
-.section-heading h1,
-.section-heading h2,
-.split-section h2,
-.product-info h1,
-.product-card h3,
-.benefit-item h3,
-.review-card strong,
-.filter-title h2,
-.order-summary h2,
-.tab-content h2,
-.empty-state h2,
-.auth-panel h1,
-.contact-details h2,
-.account-panels h2,
-.metric-grid strong,
-.admin-table caption,
-.admin-table th,
-legend,
-.text-link,
-.site-nav a,
-.login-link {
-  color: var(--ink);
-}
-
-.hero-overlay {
-  background:
-    linear-gradient(90deg, rgba(18, 15, 12, 0.96) 0%, rgba(18, 15, 12, 0.84) 42%, rgba(18, 15, 12, 0.22) 82%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.08));
-}
-
-.hero-content h1 {
-  color: var(--ink);
-}
-
-.hero-content p,
-.page-hero p {
-  color: #c8bfb1;
-}
-
-.hero-controls button {
-  background: rgba(33, 29, 24, 0.92);
-  border-color: rgba(255, 255, 255, 0.12);
-  color: var(--ink);
-}
-
-.hero-dots button {
-  background: rgba(237, 232, 223, 0.24);
-}
-
-.search-shell,
-.search-suggestions,
-.icon-action,
-.menu-button,
-.icon-only,
-.secondary-button,
-.category-card,
-.product-card,
-.benefit-item,
-.review-card,
-.filter-panel,
-.order-summary,
-.auth-panel,
-.contact-form,
-.checkout-form,
-.admin-table-wrap,
-.metric-grid article,
-.contact-details article,
-.account-panels article,
-.dashboard-tile,
-.empty-state {
-  background: var(--surface-raised);
-}
-
-.tinted-section {
-  background: #181410;
-}
-
-.product-image-link,
-.product-main-image {
-  background: #0f0d0b;
-}
-
-.search-shell input,
-select,
-input,
-textarea {
-  background: #14110e;
-  color: var(--ink);
-}
-
-.search-shell input::placeholder,
-input::placeholder,
-textarea::placeholder {
-  color: #8f8578;
-}
-
-.category-card span,
-.price-row strong,
-.detail-price strong,
-.dashboard-tile,
-.icon-action,
-.menu-button,
-.icon-only,
-.secondary-button {
-  color: var(--ink);
-}
-
-.product-actions button:last-child {
-  background: #15120f;
-  color: var(--ink);
-}
-
-.quick-stats span,
-.quantity-stepper button {
-  background: var(--surface-raised);
-  color: var(--ink);
-}
-
-.delivery-strip {
-  background: #2f1e15;
-  border-color: #5b311d;
-}
-
-.page-hero {
-  background: #0b0908;
-}
-
-.auth-page {
-  background: linear-gradient(135deg, #28180f, #120f0c 48%, #18201d);
-}
-
-@media (max-width: 619px) {
-  .hero-overlay {
-    background:
-      linear-gradient(180deg, rgba(18, 15, 12, 0.96) 0%, rgba(18, 15, 12, 0.86) 55%, rgba(18, 15, 12, 0.2) 100%),
-      linear-gradient(0deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.08));
-  }
-}
 
 /* ---------- Immersive 3D aisle (homepage) ---------- */
 .aisle {
-  --aisle-header: 0px;
-  background: #120f0c;
+  background: #ffffff;
   height: calc((var(--aisle-stops) + 2) * 110svh);
   position: relative;
 }
@@ -1909,8 +1761,8 @@ textarea::placeholder {
 }
 
 .aisle-poster {
-  filter: brightness(0.5) saturate(1.05);
   object-fit: cover;
+  opacity: 0.35;
   transition: opacity 700ms ease;
   z-index: 1;
 }
@@ -1932,9 +1784,7 @@ textarea::placeholder {
 }
 
 .aisle-vignette {
-  background:
-    radial-gradient(ellipse at 50% 55%, transparent 40%, rgba(10, 8, 6, 0.65) 100%),
-    linear-gradient(180deg, rgba(18, 15, 12, 0.55) 0%, transparent 22%, transparent 70%, rgba(18, 15, 12, 0.85) 100%);
+  background: linear-gradient(180deg, transparent 0%, transparent 72%, rgba(255, 255, 255, 0.7) 92%, rgba(255, 255, 255, 0.9) 100%);
   inset: 0;
   pointer-events: none;
   position: absolute;
@@ -1964,11 +1814,11 @@ textarea::placeholder {
 
 .aisle-chapter h1,
 .aisle-chapter h2 {
-  color: #fff7ee;
+  color: var(--black);
   font-size: clamp(2.2rem, 5.6vw, 4.6rem);
   line-height: 0.98;
   margin: 12px 0 0;
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55);
+  text-shadow: 0 2px 24px rgba(255, 255, 255, 0.9);
 }
 
 .aisle-chapter h2 {
@@ -1976,12 +1826,12 @@ textarea::placeholder {
 }
 
 .aisle-chapter p {
-  color: #e8dccd;
+  color: #3f464e;
   font-size: clamp(1rem, 1.6vw, 1.18rem);
   line-height: 1.55;
   margin: 16px 0 22px;
   max-width: 480px;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.95);
 }
 
 .aisle-chapter .hero-actions {
@@ -2063,7 +1913,7 @@ textarea::placeholder {
 }
 
 .aisle-nav button::after {
-  background: rgba(255, 247, 238, 0.35);
+  background: rgba(17, 17, 17, 0.22);
   border-radius: 99px;
   content: "";
   height: 8px;
@@ -2077,8 +1927,9 @@ textarea::placeholder {
 }
 
 .aisle-nav button span {
-  background: rgba(18, 15, 12, 0.85);
+  background: #ffffff;
   border: 1px solid var(--line);
+  box-shadow: var(--shadow);
   border-radius: 6px;
   color: var(--ink);
   font-size: 0.78rem;
@@ -2102,7 +1953,7 @@ textarea::placeholder {
 }
 
 .aisle-progress {
-  background: rgba(255, 247, 238, 0.12);
+  background: rgba(17, 17, 17, 0.08);
   bottom: 0;
   height: 3px;
   left: 0;

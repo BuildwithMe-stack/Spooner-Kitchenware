@@ -27,7 +27,7 @@ type Options = {
   onError: (error: unknown) => void;
 };
 
-const BG = new THREE.Color("#120f0c");
+const BG = new THREE.Color("#ffffff");
 const ORANGE = new THREE.Color("#f36c21");
 const PLINTH_TOP = 0.55;
 const STOP_GAP = 6.5;
@@ -42,27 +42,28 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  // Neutral keeps the white showroom white while still rolling off metal highlights.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
   renderer.setClearColor(BG, 1);
 
   const scene = new THREE.Scene();
   scene.background = BG;
-  scene.fog = new THREE.Fog(BG, 7, 30);
+  scene.fog = new THREE.Fog(BG, 9, 34);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTexture;
-  scene.environmentIntensity = 0.75;
+  scene.environmentIntensity = 1;
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80);
 
   // Lighting: warm key, orange rim, soft fill.
-  scene.add(new THREE.HemisphereLight("#fff1df", "#1a120c", 0.55));
+  scene.add(new THREE.HemisphereLight("#ffffff", "#d9d2c8", 1.4));
   const key = new THREE.DirectionalLight("#ffe2c2", 2.2);
   key.position.set(3, 6, 4);
   scene.add(key);
-  const rim = new THREE.PointLight(ORANGE, 18, 9, 1.6);
+  const rim = new THREE.PointLight(ORANGE, 10, 9, 1.6);
   rim.position.set(-2.4, 2.2, -1.6);
   scene.add(rim);
   const travelLight = new THREE.PointLight("#ffd9b0", 10, 10, 1.5);
@@ -78,15 +79,15 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
   const aisleLength = Math.abs(FIRST_STOP_Z) + STOP_GAP * (options.stops.length + 1) + 12;
   const floor = new THREE.Mesh(
     track(new THREE.PlaneGeometry(14, aisleLength + 20)),
-    track(new THREE.MeshStandardMaterial({ color: "#17110c", roughness: 0.55, metalness: 0.1 }))
+    track(new THREE.MeshStandardMaterial({ color: "#f1eee9", roughness: 0.6, metalness: 0 }))
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = -aisleLength / 2 + 8;
   scene.add(floor);
 
-  const woodMat = track(new THREE.MeshStandardMaterial({ color: "#3b2617", roughness: 0.7 }));
+  const woodMat = track(new THREE.MeshStandardMaterial({ color: "#d2ab7c", roughness: 0.65 }));
   const steelMat = track(
-    new THREE.MeshStandardMaterial({ color: "#2a2622", roughness: 0.35, metalness: 0.9 })
+    new THREE.MeshStandardMaterial({ color: "#c9c6c1", roughness: 0.3, metalness: 0.9 })
   );
   const shelfGeo = track(new THREE.BoxGeometry(0.5, 0.05, STOP_GAP - 0.2));
   const uprightGeo = track(new THREE.BoxGeometry(0.06, 3.4, 0.06));
@@ -123,7 +124,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
   }
 
   // Pendant lights overhead.
-  const pendantMat = track(new THREE.MeshBasicMaterial({ color: "#ffb37a" }));
+  const pendantMat = track(new THREE.MeshBasicMaterial({ color: "#f36c21" }));
   const pendantGeo = track(new THREE.SphereGeometry(0.07, 12, 12));
   for (let i = 0; i < shelfBays; i += 1) {
     const bulb = new THREE.Mesh(pendantGeo, pendantMat);
@@ -229,7 +230,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
       transparent: true,
       depthWrite: false,
       opacity: 0,
-      color: "#fff4ea"
+      color: "#c9c4bd"
     })
   );
   const steam = new THREE.Points(steamGeo, steamMat);
@@ -253,9 +254,9 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
         map: steamTexture,
         size: 0.05,
         transparent: true,
-        opacity: 0.5,
+        opacity: 0.35,
         depthWrite: false,
-        color: "#ffcf9e"
+        color: "#e9a46e"
       })
     )
   );
@@ -295,15 +296,14 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
   };
 
   const frameMat = track(new THREE.MeshStandardMaterial({ color: "#c94f12", roughness: 0.5 }));
-  const backMat = track(new THREE.MeshStandardMaterial({ color: "#0d0a08", roughness: 0.9 }));
 
-  type Panel = { group: THREE.Group; side: number; z: number; main: boolean };
+  type Panel = { group: THREE.Group; side: number; z: number };
   const panels: Panel[] = [];
   const textures = options.stops.map((stop) => loadTexture(stop.media));
 
-  const makePanel = (texture: THREE.Texture, size: number, main: boolean) => {
+  const makePanel = (texture: THREE.Texture, size: number) => {
     const group = new THREE.Group();
-    const frame = new THREE.Mesh(track(new THREE.BoxGeometry(size + 0.08, size + 0.08, 0.04)), main ? frameMat : backMat);
+    const frame = new THREE.Mesh(track(new THREE.BoxGeometry(size + 0.08, size + 0.08, 0.04)), frameMat);
     frame.position.z = -0.03;
     group.add(frame);
     const image = new THREE.Mesh(
@@ -312,7 +312,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
         new THREE.MeshBasicMaterial({
           map: texture,
           toneMapped: false,
-          color: main ? "#ffffff" : "#8a8178"
+          color: "#ffffff"
         })
       )
     );
@@ -324,10 +324,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
   options.stops.forEach((_, index) => {
     const side = index % 2 === 0 ? -1 : 1;
     const z = FIRST_STOP_Z - index * STOP_GAP;
-    panels.push({ group: makePanel(textures[index], 1, true), side, z, main: true });
-    // Smaller echo panel on the opposite wall, reusing the next stop's image.
-    const echo = textures[(index + 1) % textures.length];
-    panels.push({ group: makePanel(echo, 1, false), side: -side, z: z - 2.2, main: false });
+    panels.push({ group: makePanel(textures[index], 1), side, z });
   });
 
   const finaleZ = FIRST_STOP_Z - options.stops.length * STOP_GAP - 3;
@@ -366,9 +363,8 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
       child.position.x = (child.userData.side as number) * (wallX + 0.95);
     });
     for (const panel of panels) {
-      const size = panel.main ? mainSize : mainSize * 0.62;
-      panel.group.scale.setScalar(size);
-      panel.group.position.set(panel.side * wallX, panel.main ? 1.65 : 2.1, panel.z);
+      panel.group.scale.setScalar(mainSize);
+      panel.group.position.set(panel.side * wallX, 1.65, panel.z);
       panel.group.rotation.y = panel.side < 0 ? 0.5 : -0.5;
     }
 
@@ -388,7 +384,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
     options.stops.forEach((_, index) => {
       const side = index % 2 === 0 ? -1 : 1;
       const z = FIRST_STOP_Z - index * STOP_GAP;
-      const { arrive, leave } = stopWindow(index);
+      const { arrive, leave } = stopWindow(index, options.stops.length);
       const viewDistance = narrow ? 3.6 : 3.3;
       poses.push({
         p: arrive,
@@ -455,7 +451,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
 
     // Steam density follows the lid; fades as we fly into the aisle.
     const steamAmount = lift * (1 - smootherstep((progress - HERO_END) / (FLYOVER_END - HERO_END)));
-    steamMat.opacity = steamAmount * 0.22;
+    steamMat.opacity = steamAmount * 0.35;
     if (steamAmount > 0.01) {
       for (let i = 0; i < steamCount; i += 1) {
         const life = (elapsed * 0.22 + steamSeeds[i]) % 1;
