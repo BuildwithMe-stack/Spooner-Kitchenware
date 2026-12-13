@@ -2445,3 +2445,250 @@ legend {
     width: 100%;
   }
 }
+
+/* ---------- Breathing room ---------- */
+.announce-bar p {
+  letter-spacing: 0.01em;
+}
+
+.member-bar p {
+  gap: 8px 22px;
+}
+
+.member-bar {
+  padding-bottom: 9px;
+  padding-top: 9px;
+}
+
+.header-main {
+  gap: 22px;
+}
+
+.home-hero p {
+  line-height: 1.7;
+}
+
+.home-hero .hero-actions {
+  gap: 14px;
+}
+
+.promise-strip > div {
+  gap: 14px;
+  padding: 20px 22px;
+}
+
+.promise-strip strong {
+  font-size: 1rem;
+  margin-bottom: 3px;
+}
+
+.promise-strip small {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.catalogue-section {
+  padding-top: 56px;
+}
+
+.catalogue-section .section-heading {
+  margin-bottom: 26px;
+}
+
+.catalogue-section .section-heading p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.category-pills {
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.category-pills button {
+  min-height: 44px;
+  padding: 0 20px;
+}
+
+.catalogue-toolbar {
+  margin-bottom: 24px;
+}
+
+.product-grid {
+  gap: 22px;
+}
+
+.product-card-body {
+  gap: 10px;
+  padding: 18px 18px 20px;
+}
+
+.product-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.card-buy {
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.card-whatsapp {
+  margin-top: 4px;
+}
+
+.order-band p {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 619px) {
+  .product-grid {
+    gap: 14px;
+  }
+
+  .product-card-body {
+    gap: 8px;
+    padding: 14px 14px 16px;
+  }
+
+  .product-card h3 {
+    font-size: 1.02rem;
+  }
+
+  .promise-strip > div {
+    padding: 16px 14px;
+  }
+
+  .promise-strip small {
+    font-size: 0.82rem;
+  }
+}
+
+.card-enter {
+  display: flex;
+  min-width: 0;
+}
+
+.card-enter > .product-card {
+  width: 100%;
+}
+
+/* ---------- Motion ---------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes settle-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes count-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero copy rises in on load, photo settles from a slight zoom. */
+  .home-hero-copy > * {
+    animation: rise-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .home-hero-copy > :nth-child(2) {
+    animation-delay: 90ms;
+  }
+
+  .home-hero-copy > :nth-child(3) {
+    animation-delay: 180ms;
+  }
+
+  .home-hero-copy > :nth-child(4) {
+    animation-delay: 270ms;
+  }
+
+  .home-hero-media img {
+    animation: settle-zoom 1600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Sections fade up as they scroll into view (see RevealOnScroll). */
+  .reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 650ms ease, transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .reveal-ready .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Product cards stagger in, and replay when a category is picked. */
+  .card-enter {
+    animation: rise-in 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(min(var(--i, 0), 12) * 45ms);
+  }
+
+  .product-card {
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  .product-card:hover {
+    border-color: #f2c4a8;
+    box-shadow: 0 16px 34px rgba(27, 23, 20, 0.1);
+    transform: translateY(-4px);
+  }
+
+  .product-image {
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .product-card:hover .product-image {
+    transform: scale(1.05);
+  }
+
+  .card-heart,
+  .card-add,
+  .category-pills button,
+  .bag-button,
+  .primary-button,
+  .secondary-button {
+    transition: background 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  }
+
+  .card-heart:active,
+  .card-add:active,
+  .category-pills button:active {
+    transform: scale(0.94);
+  }
+
+  .bag-count {
+    animation: count-bump 420ms ease;
+  }
+
+  .promise-strip svg {
+    transition: transform 300ms ease;
+  }
+
+  .promise-strip > div:hover svg {
+    transform: translateY(-3px);
+  }
+}

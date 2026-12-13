@@ -31,11 +31,11 @@ export function HomeCatalogue() {
 
   return (
     <section className="section catalogue-section" id="catalogue" aria-labelledby="catalogue-title">
-      <div className="section-heading">
+      <div className="section-heading reveal">
         <div>
           <span className="eyebrow">The full range</span>
           <h2 id="catalogue-title">Shop by kitchen need</h2>
-          <p>Pick a category, compare prices, and add to cart or order on WhatsApp.</p>
+          <p>Pick a category, then add to cart or order on WhatsApp.</p>
         </div>
       </div>
 
@@ -66,9 +66,12 @@ export function HomeCatalogue() {
         </label>
       </div>
 
-      <div className="product-grid">
-        {visible.map((product) => (
-          <ProductCard product={product} key={product.id} />
+      {/* Re-keyed on filter change so the cards replay their entrance. */}
+      <div className="product-grid catalogue-grid" key={`${category}-${hideOut}`}>
+        {visible.map((product, index) => (
+          <div className="card-enter" style={{ ["--i" as string]: index }} key={product.id}>
+            <ProductCard product={product} />
+          </div>
         ))}
       </div>
     </section>

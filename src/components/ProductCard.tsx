@@ -38,7 +38,7 @@ export function ProductCard({ product }: { product: Product }) {
           <h3>{product.name}</h3>
         </Link>
         <small className={`stock-label ${product.stock < 10 ? "is-low" : ""}`}>
-          {product.brand} · {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+          {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
         </small>
         <div className="card-buy">
           <div className="price-row">

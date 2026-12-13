@@ -45,11 +45,10 @@ export function SiteHeader() {
     <>
       <header className="site-header">
         <div className="announce-bar">
-          <p>Same-day dispatch in Nairobi on confirmed orders before 2 PM</p>
+          <p>Same-day dispatch in Nairobi · order by 2 PM</p>
         </div>
         <div className="member-bar">
           <p>
-            <span className="member-bar-lead">Browse everything on WhatsApp, or chat to order.</span>
             <a href={whatsAppCatalogueUrl}>WhatsApp catalogue</a>
             <a href={whatsAppUrl}>Chat {phoneNumber}</a>
           </p>
@@ -80,7 +79,9 @@ export function SiteHeader() {
             </Link>
             <Link className="bag-button" href="/cart" aria-label={`Cart, ${cartCount} items`}>
               <span>Cart</span>
-              <span className="bag-count">{cartCount}</span>
+              <span className="bag-count" key={cartCount}>
+                {cartCount}
+              </span>
             </Link>
           </div>
         </div>

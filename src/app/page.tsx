@@ -4,10 +4,10 @@ import { HomeHero } from "@/components/HomeHero";
 import { locationName, phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
 
 const promises = [
-  { icon: Truck, title: "Same-day dispatch", text: "Nairobi orders confirmed before 2 PM" },
-  { icon: MessageCircle, title: "Order on WhatsApp", text: `Chat or call ${phoneNumber}` },
+  { icon: Truck, title: "Same-day dispatch", text: "Order by 2 PM in Nairobi" },
+  { icon: MessageCircle, title: "Order on WhatsApp", text: phoneNumber },
   { icon: MapPin, title: "Pick up in store", text: locationName },
-  { icon: ShieldCheck, title: "Secure checkout", text: "M-Pesa, card or cash on delivery" }
+  { icon: ShieldCheck, title: "Easy payment", text: "M-Pesa, card or cash" }
 ];
 
 export default function HomePage() {
@@ -15,7 +15,7 @@ export default function HomePage() {
     <>
       <HomeHero />
 
-      <section className="promise-strip" aria-label="Why shop with Spooner">
+      <section className="promise-strip reveal" aria-label="Why shop with Spooner">
         {promises.map((item) => {
           const Icon = item.icon;
           return (
@@ -32,14 +32,11 @@ export default function HomePage() {
 
       <HomeCatalogue />
 
-      <section className="order-band" aria-labelledby="order-band-title">
+      <section className="order-band reveal" aria-labelledby="order-band-title">
         <div>
           <span className="eyebrow">Prefer to chat?</span>
           <h2 id="order-band-title">Send us your list on WhatsApp.</h2>
-          <p>
-            Browse the WhatsApp catalogue, send photos of what you need, or ask for bulk prices
-            for a restaurant or event.
-          </p>
+          <p>Send photos of what you need, or ask for bulk prices.</p>
         </div>
         <div className="hero-actions">
           <a className="primary-button" href={whatsAppCatalogueUrl}>
