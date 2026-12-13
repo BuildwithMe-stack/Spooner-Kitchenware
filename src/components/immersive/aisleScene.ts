@@ -317,7 +317,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
 
     // Desktop keeps the cutlery right of the copy; phones keep it above the copy.
     const heroDistance = narrow ? 8.2 : 6.2;
-    const heroAim = narrow ? v(0, 1.15, 0) : v(-1.35, 1.7, 0);
+    const heroAim = narrow ? v(0, 2.45, 0) : v(-1.35, 1.7, 0);
     poses = [
       { p: 0, pos: v(0, 1.85, heroDistance), target: heroAim },
       {

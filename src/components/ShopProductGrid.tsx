@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { categories, products } from "@/lib/data";
 import { ProductCard } from "./ProductCard";
 
@@ -14,6 +14,17 @@ export function ShopProductGrid() {
   const [rating, setRating] = useState("all");
   const [price, setPrice] = useState("all");
   const [sort, setSort] = useState("popular");
+  const [query, setQuery] = useState("");
+
+  // Honour links such as /shop?category=pots-pans, ?sort=newest and ?q=pan.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("category");
+    if (fromUrl && categories.some((item) => item.slug === fromUrl)) setCategory(fromUrl);
+    const sortParam = params.get("sort");
+    if (sortParam && ["popular", "newest", "lowest", "highest"].includes(sortParam)) setSort(sortParam);
+    setQuery(params.get("q")?.trim() ?? "");
+  }, []);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -21,6 +32,15 @@ export function ShopProductGrid() {
     if (category !== "all") {
       const categoryName = categories.find((item) => item.slug === category)?.name;
       result = result.filter((product) => product.category === categoryName);
+    }
+
+    if (query) {
+      const needle = query.toLowerCase();
+      result = result.filter((product) =>
+        [product.name, product.category, product.brand, ...product.tags].some((value) =>
+          value.toLowerCase().includes(needle)
+        )
+      );
     }
 
     if (brand !== "all") {
@@ -60,7 +80,7 @@ export function ShopProductGrid() {
     }
 
     return result;
-  }, [availability, brand, category, price, rating, sort]);
+  }, [availability, brand, category, price, query, rating, sort]);
 
   return (
     <div className="shop-layout">
@@ -121,8 +141,31 @@ export function ShopProductGrid() {
       </aside>
 
       <section className="shop-results" aria-label="Products">
+        <div className="category-pills" role="group" aria-label="Filter by category">
+          {[{ slug: "all", name: "All" }, ...categories].map((item) => (
+            <button
+              key={item.slug}
+              type="button"
+              aria-pressed={category === item.slug}
+              onClick={() => setCategory(item.slug)}
+            >
+              {item.name}
+            </button>
+          ))}
+        </div>
         <div className="results-toolbar">
-          <span>{filteredProducts.length} products</span>
+          <span>
+            <strong>{filteredProducts.length} products</strong>
+            {query ? (
+              <>
+                {" "}
+                for &ldquo;{query}&rdquo;{" "}
+                <button className="clear-query" type="button" onClick={() => setQuery("")}>
+                  Clear
+                </button>
+              </>
+            ) : null}
+          </span>
           <label>
             Sort
             <select value={sort} onChange={(event) => setSort(event.target.value)}>

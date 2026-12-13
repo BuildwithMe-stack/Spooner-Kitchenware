@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, ShoppingCart, Star } from "lucide-react";
+import { Heart, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCommerce } from "@/lib/commerce";
@@ -23,34 +23,36 @@ export function ProductCard({ product }: { product: Product }) {
           sizes="(max-width: 720px) 50vw, (max-width: 1100px) 33vw, 260px"
         />
       </Link>
+      <button
+        className={`card-heart ${isWishlisted(product.id) ? "is-active" : ""}`}
+        type="button"
+        aria-label={`${isWishlisted(product.id) ? "Remove" : "Add"} ${product.name} ${isWishlisted(product.id) ? "from" : "to"} wishlist`}
+        aria-pressed={isWishlisted(product.id)}
+        onClick={() => toggleWishlist(product.id)}
+      >
+        <Heart aria-hidden="true" size={16} fill={isWishlisted(product.id) ? "currentColor" : "none"} />
+      </button>
       <div className="product-card-body">
+        <span className="card-eyebrow">{product.category}</span>
         <Link href={`/product/${product.slug}`}>
           <h3>{product.name}</h3>
         </Link>
-        <div className="rating-row" aria-label={`${product.rating} out of 5 stars`}>
-          <Star aria-hidden="true" size={15} fill="currentColor" />
-          <span>{product.rating.toFixed(1)}</span>
-          <small>({product.reviewCount})</small>
-        </div>
-        <div className="price-row">
-          <strong>{formatPrice(price)}</strong>
-          {product.salePrice ? <span>{formatPrice(product.price)}</span> : null}
-        </div>
         <small className={`stock-label ${product.stock < 10 ? "is-low" : ""}`}>
-          {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+          {product.brand} · {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
         </small>
-        <div className="product-actions">
-          <button type="button" onClick={() => addToCart(product.id)}>
-            <ShoppingCart aria-hidden="true" size={17} />
-            Add to Cart
-          </button>
+        <div className="card-buy">
+          <div className="price-row">
+            <strong>{formatPrice(price)}</strong>
+            {product.salePrice ? <span>{formatPrice(product.price)}</span> : null}
+          </div>
           <button
-            className={isWishlisted(product.id) ? "is-active" : ""}
+            className="card-add"
             type="button"
-            aria-label={`Add ${product.name} to wishlist`}
-            onClick={() => toggleWishlist(product.id)}
+            onClick={() => addToCart(product.id)}
+            disabled={product.stock <= 0}
           >
-            <Heart aria-hidden="true" size={17} fill="currentColor" />
+            <Plus aria-hidden="true" size={16} />
+            Add
           </button>
         </div>
       </div>

@@ -2099,3 +2099,561 @@ legend {
 .aisle-nav[hidden] {
   display: none;
 }
+
+/* ---------- Storefront layout (patterns borrowed from the Liquorstax build) ---------- */
+:root {
+  --display: Georgia, "Times New Roman", serif;
+  --charcoal: #1b1714;
+}
+
+.site-header {
+  background: var(--white);
+  position: relative;
+}
+
+.announce-bar {
+  background: var(--orange);
+  color: var(--white);
+  font-weight: 800;
+  padding: 10px 16px;
+  text-align: center;
+}
+
+.announce-bar p {
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.member-bar {
+  align-items: center;
+  background: var(--orange-dark);
+  border-bottom: 3px solid var(--charcoal);
+  color: var(--white);
+  display: flex;
+  font-size: 0.84rem;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 8px max(16px, calc((100vw - 1180px) / 2));
+}
+
+.member-bar p {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.member-bar a {
+  color: var(--white);
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.member-bar-place {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.header-main {
+  grid-template-columns: auto minmax(280px, 1fr) auto auto;
+  min-height: 92px;
+}
+
+.search-shell {
+  background: var(--white);
+  border: 1px solid #cfd3d8;
+  gap: 0;
+  min-height: 50px;
+  overflow: visible;
+  padding: 0;
+}
+
+.search-category {
+  align-items: center;
+  align-self: stretch;
+  background: var(--soft);
+  border-radius: var(--radius) 0 0 var(--radius);
+  border-right: 1px solid var(--line);
+  color: var(--orange-dark);
+  display: inline-flex;
+  gap: 6px;
+  padding-left: 12px;
+}
+
+.search-category svg {
+  color: var(--orange);
+}
+
+.search-category select {
+  background: transparent;
+  border: 0;
+  color: var(--orange-dark);
+  font-weight: 800;
+  max-width: 170px;
+  min-height: 48px;
+  padding: 0 8px 0 0;
+}
+
+.search-shell input {
+  padding: 0 14px;
+}
+
+.search-submit {
+  align-self: stretch;
+  background: var(--charcoal);
+  border: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--white);
+  font-weight: 900;
+  padding: 0 22px;
+}
+
+.search-submit:hover {
+  background: var(--orange-dark);
+}
+
+.header-place {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  line-height: 1.2;
+}
+
+.header-place-icon {
+  align-items: center;
+  background: var(--soft-orange);
+  border-radius: 50%;
+  color: var(--orange);
+  display: inline-flex;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+
+.header-place strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.header-place small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.signin-link {
+  align-items: center;
+  color: var(--muted);
+  display: grid;
+  font-size: 0.85rem;
+  justify-items: center;
+  gap: 4px;
+}
+
+.signin-dot {
+  align-items: center;
+  background: var(--orange);
+  border-radius: 50%;
+  color: var(--white);
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.bag-button {
+  align-items: center;
+  background: var(--orange);
+  border-radius: var(--radius);
+  color: var(--white);
+  display: inline-flex;
+  font-weight: 900;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+}
+
+.bag-button:hover {
+  background: var(--orange-dark);
+}
+
+.bag-count {
+  align-items: center;
+  background: var(--white);
+  border-radius: 999px;
+  color: var(--orange-dark);
+  display: inline-flex;
+  font-size: 0.75rem;
+  height: 22px;
+  justify-content: center;
+  min-width: 22px;
+  padding: 0 6px;
+}
+
+.site-nav {
+  align-items: center;
+  border-top: 0;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.site-nav-links {
+  display: flex;
+  gap: 4px 26px;
+}
+
+.site-nav a {
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  color: #3f464e;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 0 11px;
+}
+
+.site-nav a:hover {
+  background: none;
+  color: var(--orange-dark);
+}
+
+.site-nav a[aria-current="page"] {
+  border-bottom-color: var(--orange);
+  color: var(--orange-dark);
+}
+
+.site-nav .site-nav-deals {
+  color: var(--orange-dark);
+  font-weight: 900;
+}
+
+.site-header::after {
+  background: var(--line);
+  content: "";
+  display: block;
+  height: 1px;
+}
+
+/* Display type: serif headlines over a plain sans body. */
+.section-heading h1,
+.section-heading h2,
+.page-hero h1,
+.split-section h2,
+.aisle-chapter h1,
+.aisle-chapter h2,
+.product-info h1 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow,
+.card-eyebrow {
+  color: var(--orange-dark);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Product cards */
+.product-card {
+  background: var(--white);
+  border: 1px solid #e3e1dc;
+  border-radius: 10px;
+  position: relative;
+}
+
+.product-image-link {
+  background: #faf8f5;
+}
+
+.card-heart {
+  align-items: center;
+  background: var(--white);
+  border: 1px solid #e3e1dc;
+  border-radius: 50%;
+  color: var(--orange-dark);
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 38px;
+  z-index: 2;
+}
+
+.card-heart.is-active {
+  background: var(--soft-orange);
+}
+
+.card-eyebrow {
+  font-size: 0.72rem;
+}
+
+.product-card h3 {
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.card-buy {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.card-buy .price-row strong {
+  font-size: 1.2rem;
+}
+
+.card-add {
+  align-items: center;
+  background: var(--orange);
+  border: 0;
+  border-radius: 6px;
+  color: var(--white);
+  display: inline-flex;
+  font-weight: 900;
+  gap: 4px;
+  min-height: 38px;
+  padding: 0 12px;
+}
+
+.card-add:hover {
+  background: var(--orange-dark);
+}
+
+.card-add:disabled {
+  background: #c9ccd1;
+  cursor: not-allowed;
+}
+
+/* Category pills on the shop page */
+.category-pills {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.category-pills button {
+  background: var(--white);
+  border: 1px solid #d8d4cc;
+  border-radius: 999px;
+  color: var(--charcoal);
+  flex: 0 0 auto;
+  font-weight: 800;
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.category-pills button[aria-pressed="true"] {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--white);
+}
+
+.clear-query {
+  background: none;
+  border: 0;
+  color: var(--orange-dark);
+  font-weight: 800;
+  text-decoration: underline;
+}
+
+/* Footer: deep band under an orange stripe */
+.site-footer {
+  background: var(--charcoal);
+  border-top: 6px solid var(--orange);
+}
+
+/* Bottom tab bar on phones, like a shopping app */
+.tab-bar {
+  display: none;
+}
+
+@media (max-width: 879px) {
+  .member-bar-lead,
+  .header-place,
+  .site-nav,
+  .menu-button {
+    display: none;
+  }
+
+  .member-bar {
+    justify-content: center;
+  }
+
+  .header-main {
+    grid-template-columns: 1fr auto;
+    min-height: 0;
+  }
+
+  .search-shell {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .search-category select {
+    max-width: 110px;
+  }
+
+  .signin-link span:last-child {
+    display: none;
+  }
+
+  .tab-bar {
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    bottom: 0;
+    box-shadow: 0 -8px 24px rgba(17, 17, 17, 0.06);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    position: fixed;
+    right: 0;
+    z-index: 70;
+  }
+
+  .tab-bar a {
+    align-items: center;
+    color: #4b5259;
+    display: grid;
+    font-size: 0.72rem;
+    font-weight: 700;
+    gap: 3px;
+    justify-items: center;
+    min-height: 58px;
+    padding: 8px 2px 6px;
+    position: relative;
+  }
+
+  .tab-bar a[aria-current="page"] {
+    box-shadow: inset 0 3px 0 var(--orange);
+    color: var(--orange-dark);
+  }
+
+  .tab-count {
+    background: var(--orange);
+    border-radius: 999px;
+    color: var(--white);
+    font-size: 0.66rem;
+    font-style: normal;
+    font-weight: 900;
+    left: calc(50% + 6px);
+    min-width: 18px;
+    padding: 1px 5px;
+    position: absolute;
+    top: 4px;
+  }
+
+  body {
+    padding-bottom: 64px;
+  }
+
+  .whatsapp-float {
+    bottom: 76px;
+  }
+}
+
+@media (max-width: 619px) {
+  .announce-bar p {
+    font-size: 0.86rem;
+  }
+
+  .member-bar {
+    font-size: 0.78rem;
+  }
+
+  .member-bar-place {
+    display: none;
+  }
+}
+
+/* The 3D stage sits in a rounded hero card inside the page, as on Liquorstax.
+   The header scrolls away, so the hero copy anchors to the top of the card. */
+.aisle {
+  padding: 12px 0;
+}
+
+.aisle-stage {
+  border: 1px solid #ece8e2;
+  border-radius: 18px;
+  box-shadow: 0 18px 45px rgba(27, 23, 20, 0.08);
+  height: calc(100svh - 24px);
+  margin: 0 auto;
+  top: 12px;
+  width: min(1400px, calc(100vw - 24px));
+}
+
+.aisle-chapter--hero {
+  bottom: auto;
+  top: clamp(28px, 7vh, 72px);
+}
+
+.aisle--static .aisle-stage {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  width: auto;
+}
+
+.search-category select {
+  max-width: none;
+  width: auto;
+}
+
+@media (max-width: 879px) {
+  .search-category select {
+    max-width: 128px;
+  }
+}
+
+@media (max-width: 619px) {
+  .aisle-stage {
+    border-radius: 14px;
+    height: calc(100svh - 88px);
+  }
+
+  .aisle-chapter--hero {
+    top: 22px;
+  }
+
+  .aisle-chapter--hero p {
+    margin-bottom: 16px;
+  }
+}
+
+/* Light page headings, like the Liquorstax "Products by drink type" header. */
+.page-hero {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  color: var(--charcoal);
+  padding-bottom: 36px;
+}
+
+.page-hero p {
+  color: var(--muted);
+}
+
+.shop-layout > *,
+.shop-results {
+  min-width: 0;
+}
+
+@media (max-width: 619px) {
+  .search-category select {
+    max-width: 92px;
+  }
+}
