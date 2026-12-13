@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { AisleStop } from "@/lib/immersiveMedia";
 import { clamp01, smootherstep, stopWindow, timeline } from "./aisleTimeline";
+import { buildFork, buildKnife, buildSpoon, makeCutleryMaterial, makePiece } from "./cutlery";
 
 type Pose = { p: number; pos: THREE.Vector3; target: THREE.Vector3 };
 
@@ -129,110 +130,59 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
     scene.add(bulb);
   }
 
-  // ---------- Hero: steel stock pot on a walnut plinth ----------
-  const potGroup = new THREE.Group();
-  scene.add(potGroup);
+  // ---------- Hero: stainless cutlery fanned above a plinth ----------
+  const heroGroup = new THREE.Group();
+  scene.add(heroGroup);
 
   const plinth = new THREE.Mesh(
     track(new THREE.CylinderGeometry(1.25, 1.35, PLINTH_TOP, 64)),
     woodMat
   );
   plinth.position.y = PLINTH_TOP / 2;
-  potGroup.add(plinth);
+  heroGroup.add(plinth);
   const ring = new THREE.Mesh(
     track(new THREE.TorusGeometry(1.27, 0.012, 8, 96)),
     track(new THREE.MeshBasicMaterial({ color: ORANGE }))
   );
   ring.rotation.x = Math.PI / 2;
   ring.position.y = PLINTH_TOP;
-  potGroup.add(ring);
+  heroGroup.add(ring);
 
-  const potMat = track(
-    new THREE.MeshPhysicalMaterial({
-      color: "#d9d6d2",
-      metalness: 1,
-      roughness: 0.16,
-      clearcoat: 0.4,
-      clearcoatRoughness: 0.2,
-      side: THREE.DoubleSide
-    })
+  const softDot = track(makeSoftDot());
+  const shadow = new THREE.Mesh(
+    track(new THREE.PlaneGeometry(1.8, 0.9)),
+    track(
+      new THREE.MeshBasicMaterial({
+        map: softDot,
+        color: "#2a2018",
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false
+      })
+    )
   );
-  const bodyProfile = [
-    [0, 0],
-    [0.7, 0],
-    [0.77, 0.02],
-    [0.8, 0.07],
-    [0.8, 0.86],
-    [0.83, 0.9],
-    [0.84, 0.92],
-    [0.79, 0.92],
-    [0.77, 0.89],
-    [0.77, 0.06],
-    [0, 0.05]
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  const body = new THREE.Mesh(track(new THREE.LatheGeometry(bodyProfile, 96)), potMat);
-  const pot = new THREE.Group();
-  pot.position.y = PLINTH_TOP;
-  pot.add(body);
-  potGroup.add(pot);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = PLINTH_TOP + 0.002;
+  heroGroup.add(shadow);
 
-  const handleGeo = track(new THREE.TorusGeometry(0.15, 0.03, 12, 32, Math.PI));
-  for (const side of [-1, 1]) {
-    const handle = new THREE.Mesh(handleGeo, potMat);
-    handle.rotation.set(Math.PI / 2, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0);
-    handle.position.set(side * 0.8, 0.74, 0);
-    pot.add(handle);
-  }
-
-  const lid = new THREE.Group();
-  const lidProfile = [
-    [0, 0.16],
-    [0.25, 0.15],
-    [0.55, 0.1],
-    [0.78, 0.03],
-    [0.83, 0],
-    [0.81, -0.015],
-    [0.76, 0.01],
-    [0.5, 0.08],
-    [0, 0.13]
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  lid.add(new THREE.Mesh(track(new THREE.LatheGeometry(lidProfile, 96)), potMat));
-  const knob = new THREE.Mesh(
-    track(new THREE.CylinderGeometry(0.1, 0.07, 0.1, 32)),
-    track(new THREE.MeshStandardMaterial({ color: "#151210", roughness: 0.45 }))
-  );
-  knob.position.y = 0.21;
-  lid.add(knob);
-  lid.position.y = 0.92;
-  pot.add(lid);
-
-  // Steam: soft sprites rising from the pot once the lid lifts.
-  const steamTexture = track(makeSoftDot());
-  const steamCount = 70;
-  const steamGeo = track(new THREE.BufferGeometry());
-  const steamPositions = new Float32Array(steamCount * 3);
-  const steamSeeds = new Float32Array(steamCount);
-  for (let i = 0; i < steamCount; i += 1) {
-    steamSeeds[i] = Math.random();
-    const a = Math.random() * Math.PI * 2;
-    const r = Math.random() * 0.45;
-    steamPositions[i * 3] = Math.cos(a) * r;
-    steamPositions[i * 3 + 2] = Math.sin(a) * r;
-  }
-  steamGeo.setAttribute("position", new THREE.BufferAttribute(steamPositions, 3));
-  const steamMat = track(
-    new THREE.PointsMaterial({
-      map: steamTexture,
-      size: 0.55,
-      transparent: true,
-      depthWrite: false,
-      opacity: 0,
-      color: "#c9c4bd"
-    })
-  );
-  const steam = new THREE.Points(steamGeo, steamMat);
-  steam.position.y = PLINTH_TOP + 0.9;
-  potGroup.add(steam);
+  const steel = track(makeCutleryMaterial());
+  const cutlery = new THREE.Group();
+  cutlery.position.y = PLINTH_TOP + 0.22;
+  heroGroup.add(cutlery);
+  // Fork left, spoon centre, knife right; each pivots on its handle end.
+  const pieces = [
+    { geometries: buildFork(), spread: 0.5, z: -0.06, face: 0.35 },
+    { geometries: buildSpoon(), spread: 0, z: 0, face: 0 },
+    { geometries: buildKnife(), spread: -0.5, z: 0.06, face: -0.35 }
+  ].map((spec) => {
+    spec.geometries.forEach((geometry) => track(geometry));
+    const pivot = new THREE.Group();
+    pivot.position.z = spec.z;
+    const piece = makePiece(spec.geometries, steel);
+    pivot.add(piece);
+    cutlery.add(pivot);
+    return { pivot, piece, ...spec };
+  });
 
   // Dust motes along the aisle for depth.
   const dustCount = 260;
@@ -248,7 +198,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
     dustGeo,
     track(
       new THREE.PointsMaterial({
-        map: steamTexture,
+        map: softDot,
         size: 0.05,
         transparent: true,
         opacity: 0.35,
@@ -365,9 +315,9 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
       panel.group.rotation.y = panel.side < 0 ? 0.5 : -0.5;
     }
 
-    // Desktop keeps the pot right of the copy; phones keep it above the copy.
-    const heroDistance = narrow ? 6.4 : 5.4;
-    const heroAim = narrow ? v(0, -0.1, 0) : v(-1.25, 1.2, 0);
+    // Desktop keeps the cutlery right of the copy; phones keep it above the copy.
+    const heroDistance = narrow ? 8.2 : 6.2;
+    const heroAim = narrow ? v(0, 1.15, 0) : v(-1.35, 1.7, 0);
     poses = [
       { p: 0, pos: v(0, 1.85, heroDistance), target: heroAim },
       {
@@ -375,7 +325,7 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
         pos: v(-heroDistance * 0.42, 2.0, heroDistance * 0.78),
         target: heroAim.clone().add(v(0.4, 0.05, 0))
       },
-      // Swing past the pot on the left and into the aisle.
+      // Swing past the cutlery on the left and into the aisle.
       { p: FLYOVER_END, pos: v(-1.7, 2.0, -1.6), target: v(0.2, 1.6, -8) }
     ];
     options.stops.forEach((_, index) => {
@@ -440,24 +390,15 @@ export function createAisleScene(canvas: HTMLCanvasElement, options: Options): A
     camera.lookAt(tmpTarget);
     travelLight.position.set(tmpPos.x, 3.1, tmpPos.z - 2.5);
 
-    // Lid lifts and tilts across the hero beat.
-    const lift = smootherstep(progress / HERO_END);
-    lid.position.set(lift * 0.18, 0.92 + lift * 0.62, 0);
-    lid.rotation.z = -lift * 0.42;
-    pot.rotation.y = progress * 2.2 + elapsed * 0.05;
-
-    // Steam density follows the lid; fades as we fly into the aisle.
-    const steamAmount = lift * (1 - smootherstep((progress - HERO_END) / (FLYOVER_END - HERO_END)));
-    steamMat.opacity = steamAmount * 0.35;
-    if (steamAmount > 0.01) {
-      for (let i = 0; i < steamCount; i += 1) {
-        const life = (elapsed * 0.22 + steamSeeds[i]) % 1;
-        steamPositions[i * 3 + 1] = life * 1.6;
-        const sway = Math.sin(elapsed * 0.8 + steamSeeds[i] * 12) * 0.12 * life;
-        steamPositions[i * 3] += (sway - steamPositions[i * 3] * 0.002) * dt;
-      }
-      steamGeo.attributes.position.needsUpdate = true;
-    }
+    // Cutlery fans open across the hero beat, then turns to catch the light.
+    const fan = smootherstep(progress / HERO_END);
+    pieces.forEach((item, index) => {
+      item.pivot.rotation.z = item.spread * (0.45 + 0.55 * fan);
+      item.piece.rotation.y =
+        item.face * (1 - fan) + progress * 1.6 + Math.sin(elapsed * 0.6 + index) * 0.06;
+    });
+    cutlery.position.y = PLINTH_TOP + 0.22 + Math.sin(elapsed * 0.9) * 0.03;
+    shadow.scale.setScalar(1 + fan * 0.25);
 
     halo.rotation.z = elapsed * 0.2;
     dust.rotation.y = Math.sin(elapsed * 0.05) * 0.02;
