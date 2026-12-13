@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { categories, products } from "@/lib/data";
+import { CategoryIcon } from "./KitchenIcons";
 import { ProductCard } from "./ProductCard";
 
 /** The whole range on the homepage: category pills over one product grid. */
@@ -47,6 +48,7 @@ export function HomeCatalogue() {
             aria-pressed={category === item.slug}
             onClick={() => setCategory(item.slug)}
           >
+            <CategoryIcon slug={item.slug} size={18} />
             {item.name}
           </button>
         ))}

@@ -2,12 +2,19 @@ import { BookOpen, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { locationName, whatsAppCatalogueUrl } from "@/lib/data";
+import { HeroLineArt } from "./KitchenIcons";
 
-/** One static banner while the new homepage direction is chosen. */
+/** Homepage banner: copy, the shop photo, and a "plate" of line-drawn cutlery. */
 export function HomeHero() {
   return (
     <section className="home-hero" aria-label="Spooner Kitchenware">
       <div className="home-hero-card">
+        <span className="hero-outline-word" aria-hidden="true">
+          Spooner
+        </span>
+        <div className="hero-plate" aria-hidden="true">
+          <HeroLineArt className="hero-line-art" />
+        </div>
         <div className="home-hero-copy">
           <span className="eyebrow">{locationName} · Nairobi</span>
           <h1>
@@ -47,6 +54,7 @@ export function HomeHero() {
           />
         </div>
       </div>
+      <div className="gingham-band" aria-hidden="true" />
     </section>
   );
 }

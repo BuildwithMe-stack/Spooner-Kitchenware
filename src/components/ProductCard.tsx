@@ -55,7 +55,7 @@ export function ProductCard({ product }: { product: Product }) {
         </small>
         <div className="card-buy">
           <div className="price-row">
-            <strong>{formatPrice(price)}</strong>
+            <strong className="price-tag">{formatPrice(price)}</strong>
             {product.salePrice ? <span>{formatPrice(product.price)}</span> : null}
           </div>
           <button

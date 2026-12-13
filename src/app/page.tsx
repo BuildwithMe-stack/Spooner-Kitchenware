@@ -1,6 +1,7 @@
 import { BookOpen, MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { HomeCatalogue } from "@/components/HomeCatalogue";
 import { HomeHero } from "@/components/HomeHero";
+import { CategoryIcon } from "@/components/KitchenIcons";
 import { locationName, phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
 
 const promises = [
@@ -8,6 +9,15 @@ const promises = [
   { icon: MessageCircle, title: "Order on WhatsApp", text: phoneNumber },
   { icon: MapPin, title: "Pick up in store", text: locationName },
   { icon: ShieldCheck, title: "Easy payment", text: "M-Pesa, card or cash" }
+];
+
+const marquee = [
+  { word: "Cook", icon: "pots-pans" },
+  { word: "Slice", icon: "knives" },
+  { word: "Serve", icon: "plates" },
+  { word: "Pour", icon: "cups-mugs" },
+  { word: "Bake", icon: "baking" },
+  { word: "Store", icon: "storage" }
 ];
 
 export default function HomePage() {
@@ -29,6 +39,19 @@ export default function HomePage() {
           );
         })}
       </section>
+
+      <div className="word-marquee" aria-hidden="true">
+        {[0, 1].map((copy) => (
+          <div key={copy}>
+            {marquee.map((item) => (
+              <span key={item.word}>
+                <CategoryIcon slug={item.icon} size={34} />
+                {item.word}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
 
       <HomeCatalogue />
 
