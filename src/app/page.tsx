@@ -16,10 +16,10 @@ export default function HomePage() {
       <HomeHero />
 
       <section className="promise-strip reveal" aria-label="Why shop with Spooner">
-        {promises.map((item) => {
+        {promises.map((item, index) => {
           const Icon = item.icon;
           return (
-            <div key={item.title}>
+            <div key={item.title} style={{ ["--i" as string]: index }}>
               <Icon aria-hidden="true" size={20} />
               <span>
                 <strong>{item.title}</strong>

@@ -10,7 +10,15 @@ export function HomeHero() {
       <div className="home-hero-card">
         <div className="home-hero-copy">
           <span className="eyebrow">{locationName} · Nairobi</span>
-          <h1>Every kitchen starts here.</h1>
+          <h1>
+            {["Every", "kitchen", "starts", "here."].map((word, index) => (
+              <span key={word}>
+                <span className="hero-word" style={{ ["--w" as string]: index }}>
+                  {word}
+                </span>{" "}
+              </span>
+            ))}
+          </h1>
           <p>
             Cookware, cutlery, tableware, appliances and restaurant supplies, with same-day
             dispatch in Nairobi.
@@ -27,6 +35,9 @@ export function HomeHero() {
           </div>
         </div>
         <div className="home-hero-media">
+          <span className="hero-float-badge" aria-hidden="true">
+            <strong>Same-day</strong> dispatch
+          </span>
           <Image
             alt="Shelves of pots, plates and kitchen tools at Spooner Kitchenware"
             src="/images/hero-kitchenware.png"

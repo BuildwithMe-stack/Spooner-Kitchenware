@@ -33,6 +33,13 @@ const tabItems = [
   { href: "/account", label: "Account", icon: UserRound }
 ];
 
+const announcements = [
+  "Same-day dispatch in Nairobi · order by 2 PM",
+  "Browse the full range in our WhatsApp catalogue",
+  "Pick up at Kamukunji Trade Center",
+  "Pay with M-Pesa, card or cash on delivery"
+];
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
@@ -45,7 +52,17 @@ export function SiteHeader() {
     <>
       <header className="site-header">
         <div className="announce-bar">
-          <p>Same-day dispatch in Nairobi · order by 2 PM</p>
+          <p className="announce-static">Same-day dispatch in Nairobi · order by 2 PM</p>
+          {/* Ticker for motion-friendly browsers; duplicated once for a seamless loop. */}
+          <div className="announce-ticker" aria-hidden="true">
+            {[0, 1].map((copy) => (
+              <span key={copy}>
+                {announcements.map((text) => (
+                  <span key={text}>{text}</span>
+                ))}
+              </span>
+            ))}
+          </div>
         </div>
         <div className="member-bar">
           <p>

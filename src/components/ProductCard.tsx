@@ -1,6 +1,7 @@
 "use client";
 
-import { Heart, Plus } from "lucide-react";
+import { Check, Heart, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCommerce } from "@/lib/commerce";
@@ -9,6 +10,14 @@ import { formatPrice, whatsAppUrl, type Product } from "@/lib/data";
 export function ProductCard({ product }: { product: Product }) {
   const { addToCart, isWishlisted, toggleWishlist } = useCommerce();
   const price = product.salePrice ?? product.price;
+  const [added, setAdded] = useState(false);
+  const [heartPop, setHeartPop] = useState(0);
+
+  useEffect(() => {
+    if (!added) return;
+    const id = window.setTimeout(() => setAdded(false), 1400);
+    return () => window.clearTimeout(id);
+  }, [added]);
 
   return (
     <article className="product-card">
@@ -28,7 +37,11 @@ export function ProductCard({ product }: { product: Product }) {
         type="button"
         aria-label={`${isWishlisted(product.id) ? "Remove" : "Add"} ${product.name} ${isWishlisted(product.id) ? "from" : "to"} wishlist`}
         aria-pressed={isWishlisted(product.id)}
-        onClick={() => toggleWishlist(product.id)}
+        onClick={() => {
+          toggleWishlist(product.id);
+          setHeartPop((value) => value + 1);
+        }}
+        data-pop={heartPop ? heartPop % 2 : undefined}
       >
         <Heart aria-hidden="true" size={16} fill={isWishlisted(product.id) ? "currentColor" : "none"} />
       </button>
@@ -46,13 +59,17 @@ export function ProductCard({ product }: { product: Product }) {
             {product.salePrice ? <span>{formatPrice(product.price)}</span> : null}
           </div>
           <button
-            className="card-add"
+            className={`card-add ${added ? "is-added" : ""}`}
             type="button"
-            onClick={() => addToCart(product.id)}
+            onClick={() => {
+              addToCart(product.id);
+              setAdded(true);
+            }}
             disabled={product.stock <= 0}
+            aria-live="polite"
           >
-            <Plus aria-hidden="true" size={16} />
-            Add
+            {added ? <Check aria-hidden="true" size={16} /> : <Plus aria-hidden="true" size={16} />}
+            {added ? "Added" : "Add"}
           </button>
         </div>
         <a
