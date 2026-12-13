@@ -35,6 +35,14 @@ const CommerceContext = createContext<CommerceContextValue | null>(null);
 const cartKey = "spooner-cart";
 const wishlistKey = "spooner-wishlist";
 
+function writeJson(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Storage can be blocked (private browsing, embedded frames); keep state in memory.
+  }
+}
+
 function readJson<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") {
     return fallback;
@@ -61,13 +69,13 @@ export function CommerceProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (ready) {
-      window.localStorage.setItem(cartKey, JSON.stringify(cart));
+      writeJson(cartKey, cart);
     }
   }, [cart, ready]);
 
   useEffect(() => {
     if (ready) {
-      window.localStorage.setItem(wishlistKey, JSON.stringify(wishlist));
+      writeJson(wishlistKey, wishlist);
     }
   }, [ready, wishlist]);
 
