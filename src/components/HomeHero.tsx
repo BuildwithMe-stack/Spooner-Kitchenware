@@ -1,0 +1,41 @@
+import { BookOpen, ShoppingBag } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { locationName, whatsAppCatalogueUrl } from "@/lib/data";
+
+/** One static banner while the new homepage direction is chosen. */
+export function HomeHero() {
+  return (
+    <section className="home-hero" aria-label="Spooner Kitchenware">
+      <div className="home-hero-card">
+        <div className="home-hero-copy">
+          <span className="eyebrow">{locationName} · Nairobi</span>
+          <h1>Every kitchen starts here.</h1>
+          <p>
+            Cookware, cutlery, tableware, appliances and restaurant supplies, with same-day
+            dispatch in Nairobi.
+          </p>
+          <div className="hero-actions">
+            <Link className="primary-button" href="/shop">
+              <ShoppingBag aria-hidden="true" size={18} />
+              Shop now
+            </Link>
+            <a className="secondary-button" href={whatsAppCatalogueUrl}>
+              <BookOpen aria-hidden="true" size={18} />
+              WhatsApp catalogue
+            </a>
+          </div>
+        </div>
+        <div className="home-hero-media">
+          <Image
+            alt="Shelves of pots, plates and kitchen tools at Spooner Kitchenware"
+            src="/images/hero-kitchenware.png"
+            fill
+            priority
+            sizes="(max-width: 880px) 100vw, 50vw"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

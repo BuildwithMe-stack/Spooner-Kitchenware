@@ -1737,369 +1737,6 @@ legend {
 }
 
 
-/* ---------- Immersive 3D aisle (homepage) ---------- */
-.aisle {
-  background: #ffffff;
-  height: calc((var(--aisle-stops) + 2) * 100svh);
-  position: relative;
-}
-
-.aisle-stage {
-  height: 100svh;
-  isolation: isolate;
-  overflow: hidden;
-  position: sticky;
-  top: 0;
-}
-
-.aisle-poster,
-.aisle-canvas {
-  height: 100%;
-  inset: 0;
-  position: absolute;
-  width: 100%;
-}
-
-.aisle-poster {
-  object-fit: cover;
-  opacity: 0.35;
-  transition: opacity 700ms ease;
-  z-index: 1;
-}
-
-.aisle-canvas {
-  display: block;
-  opacity: 0;
-  transition: opacity 700ms ease;
-  z-index: 0;
-}
-
-.aisle--live .aisle-canvas {
-  opacity: 1;
-}
-
-.aisle--live .aisle-poster {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.aisle-vignette {
-  background: linear-gradient(180deg, transparent 0%, transparent 72%, rgba(255, 255, 255, 0.7) 92%, rgba(255, 255, 255, 0.9) 100%);
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  z-index: 2;
-}
-
-.aisle-chapters {
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  z-index: 3;
-}
-
-.aisle-chapter {
-  bottom: clamp(56px, 10vh, 110px);
-  left: max(16px, calc((100vw - 1180px) / 2));
-  max-width: min(560px, calc(100vw - 32px));
-  opacity: 0;
-  pointer-events: auto;
-  position: absolute;
-  will-change: opacity, transform;
-}
-
-.aisle-chapter:first-child {
-  opacity: 1;
-}
-
-.aisle-chapter h1,
-.aisle-chapter h2 {
-  color: var(--black);
-  font-size: clamp(2.2rem, 5.6vw, 4.6rem);
-  line-height: 0.98;
-  margin: 12px 0 0;
-  text-shadow: 0 2px 24px rgba(255, 255, 255, 0.9);
-}
-
-.aisle-chapter h2 {
-  font-size: clamp(1.9rem, 4.4vw, 3.6rem);
-}
-
-.aisle-chapter p {
-  color: #3f464e;
-  font-size: clamp(1rem, 1.6vw, 1.18rem);
-  line-height: 1.55;
-  margin: 16px 0 22px;
-  max-width: 480px;
-  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.95);
-}
-
-.aisle-chapter .hero-actions {
-  margin-top: 0;
-}
-
-.aisle-chapter--stop.is-right {
-  left: auto;
-  right: max(72px, calc((100vw - 1180px) / 2 + 56px));
-  text-align: right;
-}
-
-.aisle-chapter--stop.is-right p {
-  margin-left: auto;
-}
-
-.aisle-chapter--finale {
-  left: 16px;
-  margin: 0 auto;
-  max-width: 720px;
-  right: 16px;
-  text-align: center;
-}
-
-.aisle-chapter--finale p {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.aisle-chapter--finale .hero-actions {
-  justify-content: center;
-}
-
-.aisle-chapter-media {
-  display: none;
-}
-
-.aisle-scroll-cue {
-  align-items: center;
-  animation: aisle-bob 2.2s ease-in-out infinite;
-  color: var(--muted);
-  display: inline-flex;
-  font-size: 0.85rem;
-  gap: 8px;
-  margin-top: 26px;
-}
-
-@keyframes aisle-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(5px);
-  }
-}
-
-.aisle-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  position: absolute;
-  right: 18px;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 4;
-}
-
-.aisle-nav button {
-  align-items: center;
-  background: none;
-  border: 0;
-  display: flex;
-  height: 28px;
-  justify-content: flex-end;
-  padding: 0 4px;
-  position: relative;
-  width: 44px;
-}
-
-.aisle-nav button::after {
-  background: rgba(17, 17, 17, 0.22);
-  border-radius: 99px;
-  content: "";
-  height: 8px;
-  transition: background 200ms ease, height 200ms ease;
-  width: 8px;
-}
-
-.aisle-nav button[aria-current="step"]::after {
-  background: var(--orange);
-  height: 22px;
-}
-
-.aisle-nav button span {
-  background: #ffffff;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-  border-radius: 6px;
-  color: var(--ink);
-  font-size: 0.78rem;
-  opacity: 0;
-  padding: 4px 8px;
-  pointer-events: none;
-  position: absolute;
-  right: 40px;
-  transition: opacity 150ms ease;
-  white-space: nowrap;
-}
-
-.aisle-nav button:hover span,
-.aisle-nav button:focus-visible span {
-  opacity: 1;
-}
-
-.aisle-nav button:focus-visible {
-  outline: 2px solid var(--orange);
-  outline-offset: 2px;
-}
-
-.aisle-progress {
-  background: rgba(17, 17, 17, 0.08);
-  bottom: 0;
-  height: 3px;
-  left: 0;
-  position: absolute;
-  right: 0;
-  z-index: 4;
-}
-
-.aisle-progress span {
-  background: var(--orange);
-  display: block;
-  height: 100%;
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-@media (max-width: 619px) {
-  .aisle-chapter,
-  .aisle-chapter--stop.is-right {
-    bottom: 40px;
-    left: 16px;
-    right: 56px;
-    text-align: left;
-  }
-
-  .aisle-chapter--stop.is-right p {
-    margin-left: 0;
-  }
-
-  .aisle-chapter--finale {
-    right: 56px;
-    text-align: left;
-  }
-
-  .aisle-chapter--finale .hero-actions {
-    justify-content: flex-start;
-  }
-
-  .aisle-chapter .hero-actions a {
-    flex: 1 1 auto;
-    justify-content: center;
-  }
-
-  .aisle-nav {
-    right: 6px;
-  }
-}
-
-/* Reduced motion, no WebGL, or a failed asset: same content in normal flow. */
-.aisle--static {
-  height: auto;
-}
-
-.aisle--static .aisle-stage {
-  height: auto;
-  overflow: visible;
-  position: relative;
-}
-
-.aisle--static .aisle-canvas,
-.aisle--static .aisle-nav,
-.aisle--static .aisle-progress,
-.aisle--static .aisle-scroll-cue {
-  display: none;
-}
-
-.aisle--static .aisle-poster {
-  height: min(100svh, 760px);
-  position: absolute;
-}
-
-.aisle--static .aisle-vignette {
-  height: min(100svh, 760px);
-}
-
-.aisle--static .aisle-chapters {
-  display: grid;
-  gap: 56px;
-  margin: 0 auto;
-  padding: 0 0 72px;
-  position: relative;
-  width: var(--page);
-}
-
-.aisle--static .aisle-chapter {
-  bottom: auto;
-  left: auto;
-  max-width: none;
-  opacity: 1;
-  position: relative;
-  right: auto;
-  text-align: left;
-  transform: none;
-}
-
-.aisle--static .aisle-chapter--hero {
-  align-content: end;
-  display: grid;
-  min-height: min(100svh, 760px);
-  padding-bottom: 72px;
-}
-
-.aisle--static .aisle-chapter--stop {
-  align-items: center;
-  display: grid;
-  gap: 0 40px;
-}
-
-.aisle--static .aisle-chapter-media {
-  aspect-ratio: 1;
-  margin-bottom: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  display: block;
-  object-fit: cover;
-  width: 100%;
-}
-
-.aisle--static .aisle-chapter p {
-  margin-left: 0;
-}
-
-.aisle--static .aisle-chapter--finale .hero-actions {
-  justify-content: flex-start;
-}
-
-@media (min-width: 880px) {
-  .aisle--static .aisle-chapter--stop {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  }
-
-  .aisle--static .aisle-chapter-media {
-    margin-bottom: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aisle-scroll-cue {
-    animation: none;
-  }
-}
-
-.aisle-nav[hidden] {
-  display: none;
-}
-
 /* ---------- Storefront layout (patterns borrowed from the Liquorstax build) ---------- */
 :root {
   --display: Georgia, "Times New Roman", serif;
@@ -2174,6 +1811,7 @@ legend {
 
 .search-category {
   align-items: center;
+  flex: 0 0 auto;
   align-self: stretch;
   background: var(--soft);
   border-radius: var(--radius) 0 0 var(--radius);
@@ -2193,7 +1831,6 @@ legend {
   border: 0;
   color: var(--orange-dark);
   font-weight: 800;
-  max-width: 170px;
   min-height: 48px;
   padding: 0 8px 0 0;
 }
@@ -2342,9 +1979,8 @@ legend {
 .section-heading h1,
 .section-heading h2,
 .page-hero h1,
+.home-hero h1,
 .split-section h2,
-.aisle-chapter h1,
-.aisle-chapter h2,
 .product-info h1 {
   font-family: var(--display);
   font-weight: 700;
@@ -2581,60 +2217,6 @@ legend {
   }
 }
 
-/* The 3D stage sits in a rounded hero card inside the page, as on Liquorstax.
-   The header scrolls away, so the hero copy anchors to the top of the card. */
-.aisle {
-  padding: 12px 0;
-}
-
-.aisle-stage {
-  border: 1px solid #ece8e2;
-  border-radius: 18px;
-  box-shadow: 0 18px 45px rgba(27, 23, 20, 0.08);
-  height: calc(100svh - 24px);
-  margin: 0 auto;
-  top: 12px;
-  width: min(1400px, calc(100vw - 24px));
-}
-
-.aisle-chapter--hero {
-  bottom: auto;
-  top: clamp(28px, 7vh, 72px);
-}
-
-.aisle--static .aisle-stage {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  width: auto;
-}
-
-.search-category select {
-  max-width: none;
-  width: auto;
-}
-
-@media (max-width: 879px) {
-  .search-category select {
-    max-width: 128px;
-  }
-}
-
-@media (max-width: 619px) {
-  .aisle-stage {
-    border-radius: 14px;
-    height: calc(100svh - 88px);
-  }
-
-  .aisle-chapter--hero {
-    top: 22px;
-  }
-
-  .aisle-chapter--hero p {
-    margin-bottom: 16px;
-  }
-}
-
 /* Light page headings, like the Liquorstax "Products by drink type" header. */
 .page-hero {
   background: var(--white);
@@ -2654,6 +2236,58 @@ legend {
 
 @media (max-width: 619px) {
   .search-category select {
-    max-width: 92px;
+    max-width: 104px;
+  }
+}
+
+/* Homepage hero: one static banner card (no slideshow, no 3D). */
+.home-hero {
+  margin: 20px auto 0;
+  width: var(--page);
+}
+
+.home-hero-card {
+  background: var(--charcoal);
+  border-radius: 18px;
+  color: var(--white);
+  display: grid;
+  overflow: hidden;
+}
+
+.home-hero-copy {
+  padding: clamp(28px, 5vw, 64px);
+}
+
+.home-hero h1 {
+  font-size: clamp(2.3rem, 5.2vw, 4.4rem);
+  line-height: 1;
+  margin: 12px 0 0;
+}
+
+.home-hero p {
+  color: #d9d3cc;
+  font-size: 1.08rem;
+  line-height: 1.6;
+  margin: 18px 0 24px;
+  max-width: 520px;
+}
+
+.home-hero-media {
+  min-height: 260px;
+  position: relative;
+}
+
+.home-hero-media img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}
+
+@media (min-width: 880px) {
+  .home-hero-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 520px;
   }
 }
