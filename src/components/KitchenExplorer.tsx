@@ -24,7 +24,7 @@ const spots = [
   { slug: "kitchen-tools", label: "Sink & tools", x: 51.3, y: 45.5 },
   { slug: "cups-mugs", label: "Mug rail", x: 66.9, y: 23.1 },
   { slug: "electrical-appliances", label: "Blender", x: 70.4, y: 46.2 },
-  { slug: "pots-pans", label: "Stove", x: 81.8, y: 49.5 },
+  { slug: "pots-pans", label: "Stove", x: 81.7, y: 50.1 },
   { slug: "baking", label: "Oven", x: 86.6, y: 74.0 },
   { slug: "restaurant-supplies", label: "Prep table", x: 32.7, y: 62.8 }
 ];

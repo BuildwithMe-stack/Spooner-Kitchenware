@@ -1,5 +1,7 @@
 # Renders the homepage kitchen (public/images/kitchen-render.webp) with Blender's Python module.
-# pip install bpy  (Python 3.13), then: python scripts/render-kitchen.py -- 1800 960 128
+# Uses free CC0 models, textures and an HDRI from Poly Haven (polyhaven.com):
+#   python scripts/fetch-polyhaven-assets.py        (downloads into $PH_DIR, default /tmp/ph)
+# pip install bpy  (Python 3.13), then: python scripts/render-kitchen.py -- 1800 960 160
 # Writes /tmp/render/kitchen_<width>.png and /tmp/render/pins.json (tap-spot positions in percent).
 # Convert the PNG to webp and copy the pin numbers into src/components/KitchenExplorer.tsx.
 import os; os.makedirs('/tmp/render', exist_ok=True)
@@ -34,6 +36,55 @@ def mat(name, color='#ffffff', rough=0.5, metal=0.0, trans=0.0, ior=1.45, emit=N
     if emit:
         b.inputs['Emission Color'].default_value = hexc(emit); b.inputs['Emission Strength'].default_value = estr
     MATS[name] = m; return m
+
+PH = os.environ.get('PH_DIR', '/tmp/ph')
+
+def _img(nt, path, data=False):
+    n = nt.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(path, check_existing=True)
+    n.projection = 'BOX'; n.projection_blend = 0.25
+    if data: n.image.colorspace_settings.name = 'Non-Color'
+    return n
+
+def pbr(name, tex, size_m, tint=None, tint_fac=1.0, rough_mul=1.0, coat=0.0, nstr=1.0, target=None, mean=None, keep=1.0):
+    """Poly Haven texture set, box-projected in world space at its real-world size (metres)."""
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    geo = nt.nodes.new('ShaderNodeNewGeometry'); mp = nt.nodes.new('ShaderNodeMapping')
+    k = 1.0 / size_m; mp.inputs['Scale'].default_value = (k, k, k)
+    nt.links.new(geo.outputs['Position'], mp.inputs['Vector'])
+    d = '%s/tex/%s' % (PH, tex)
+    dif = _img(nt, d + '/diff.jpg'); nt.links.new(mp.outputs['Vector'], dif.inputs['Vector'])
+    col = dif.outputs['Color']
+    if tint:
+        mx = nt.nodes.new('ShaderNodeMixRGB'); mx.blend_type = 'MULTIPLY'; mx.inputs['Fac'].default_value = tint_fac
+        nt.links.new(col, mx.inputs[1]); mx.inputs[2].default_value = hexc(tint); col = mx.outputs['Color']
+    if target:  # recolour: scale the texture so its average becomes `target`, keeping `keep` of its variation
+        t_, m_ = hexc(target), hexc(mean)
+        vm = nt.nodes.new('ShaderNodeVectorMath'); vm.operation = 'MULTIPLY'
+        vm.inputs[1].default_value = tuple(t_[i] / max(m_[i], 1e-4) for i in range(3))
+        nt.links.new(col, vm.inputs[0])
+        mx2 = nt.nodes.new('ShaderNodeMixRGB'); mx2.inputs['Fac'].default_value = keep; mx2.inputs[1].default_value = t_
+        nt.links.new(vm.outputs['Vector'], mx2.inputs[2]); col = mx2.outputs['Color']
+    nt.links.new(col, b.inputs['Base Color'])
+    r = _img(nt, d + '/rough.jpg', True); nt.links.new(mp.outputs['Vector'], r.inputs['Vector'])
+    mr = nt.nodes.new('ShaderNodeMath'); mr.operation = 'MULTIPLY'; mr.inputs[1].default_value = rough_mul
+    nt.links.new(r.outputs['Color'], mr.inputs[0]); nt.links.new(mr.outputs[0], b.inputs['Roughness'])
+    n = _img(nt, d + '/nor.jpg', True); nt.links.new(mp.outputs['Vector'], n.inputs['Vector'])
+    nm = nt.nodes.new('ShaderNodeNormalMap'); nm.inputs['Strength'].default_value = nstr
+    nt.links.new(n.outputs['Color'], nm.inputs['Color']); nt.links.new(nm.outputs['Normal'], b.inputs['Normal'])
+    b.inputs['Coat Weight'].default_value = coat
+    return m
+
+def asset(name, loc, rot=(0, 0, 0), scale=1.0):
+    """Import a Poly Haven glTF model and place it (models are Z-up, origin at their base)."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath='%s/models/%s/%s.gltf' % (PH, name, name))
+    new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new(name + '_root', None); sc.collection.objects.link(root)
+    for o in new:
+        if o.parent is None: o.parent = root
+    root.location = loc; root.rotation_euler = rot; root.scale = (scale, scale, scale)
+    return root
 
 def noise_color(m, c1, c2, scale=8.0, detail=6.0, bump=0.0):
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
@@ -107,7 +158,7 @@ def tube(points, r, m):
 
 # ---------- materials ----------
 TEAL = '#16353a'; ORANGE = '#e8662c'
-wall = noise_color(mat('wall', '#eadccd', rough=0.9), '#ecdfd1', '#e3d4c4', scale=40, bump=0.04)
+wall = pbr('wall', 'white_plaster_02', 1.0, target='#efe3d3', mean='#8e877a', keep=0.45, nstr=0.6)
 tile = tiles('tile')
 teal = mat('teal', TEAL, rough=0.35, coat=0.3)
 teal_dark = mat('teal_dark', '#0f2629', rough=0.5)
@@ -118,33 +169,16 @@ brushed.node_tree.nodes['Principled BSDF'].inputs['Anisotropic'].default_value =
 chrome = mat('chrome', '#eef1f3', rough=0.05, metal=1.0)
 black = mat('black', '#151515', rough=0.4)
 blackglass = mat('blackglass', '#0b0b0c', rough=0.05, coat=1.0)
-stone = mat('stone', '#ece6df', rough=0.15, coat=0.7)
-_nt = stone.node_tree; _b = _nt.nodes['Principled BSDF']
-_w = _nt.nodes.new('ShaderNodeTexWave'); _w.inputs['Scale'].default_value = 2.5; _w.inputs['Distortion'].default_value = 14; _w.inputs['Detail'].default_value = 8; _w.inputs['Detail Scale'].default_value = 2
-_r = _nt.nodes.new('ShaderNodeValToRGB'); _r.color_ramp.elements[0].position = 0.0; _r.color_ramp.elements[0].color = hexc('#b9aea3'); _r.color_ramp.elements[1].position = 0.12; _r.color_ramp.elements[1].color = hexc('#f3efea')
-_nt.links.new(_w.outputs['Fac'], _r.inputs['Fac']); _nt.links.new(_r.outputs['Color'], _b.inputs['Base Color'])
-oak = wood('oak', '#b07a4c', '#d6a676')
-oak2 = wood('oak2', '#9c6a40', '#c8945f')
-floor = mat('floortile', '#cfc6bb', rough=0.25, coat=0.3)
-_nt = floor.node_tree; _b = _nt.nodes['Principled BSDF']
-_t = _nt.nodes.new('ShaderNodeTexBrick'); _t.inputs['Scale'].default_value = 1; _t.inputs['Mortar Size'].default_value = 0.004
-_t.inputs['Brick Width'].default_value = 0.6; _t.inputs['Row Height'].default_value = 0.6; _t.offset = 0.0
-_t.inputs['Color1'].default_value = hexc('#bfb4a7'); _t.inputs['Color2'].default_value = hexc('#b3a89b'); _t.inputs['Mortar'].default_value = hexc('#9d9286')
-_n = _nt.nodes.new('ShaderNodeTexNoise'); _n.inputs['Scale'].default_value = 3
-_mx = _nt.nodes.new('ShaderNodeMixRGB'); _mx.blend_type = 'MULTIPLY'; _mx.inputs['Fac'].default_value = 0.15
-_nt.links.new(_t.outputs['Color'], _mx.inputs[1]); _nt.links.new(_n.outputs['Color'], _mx.inputs[2]); _nt.links.new(_mx.outputs['Color'], _b.inputs['Base Color'])
-_tc = _nt.nodes.new('ShaderNodeTexCoord'); _nt.links.new(_tc.outputs['Object'], _t.inputs['Vector'])
-_bn = _nt.nodes.new('ShaderNodeBump'); _bn.inputs['Strength'].default_value = 0.3; _bn.invert = True
-_nt.links.new(_t.outputs['Fac'], _bn.inputs['Height']); _nt.links.new(_bn.outputs['Normal'], _b.inputs['Normal'])
+stone = pbr('stone', 'marble_01', 1.5, target='#e9e5df', mean='#b19d7a', keep=1.0, rough_mul=0.35, coat=0.4, nstr=0.3)
+oak = pbr('oak', 'oak_veneer_01', 1.83, rough_mul=0.9)
+oak2 = pbr('oak2', 'fine_grained_wood', 0.6, target='#a8784c', mean='#423021', keep=1.0)
+floor = pbr('floor', 'herringbone_parquet', 3.4, rough_mul=0.75, coat=0.15)
 ceramic = mat('ceramic', '#fbfaf7', rough=0.12, coat=0.5)
 ceramic_or = mat('ceramic_or', ORANGE, rough=0.15, coat=0.5)
 ceramic_teal = mat('ceramic_teal', TEAL, rough=0.15, coat=0.5)
 glass = mat('glass', '#ffffff', rough=0.02, trans=1.0, ior=1.45)
-tomato = mat('tomato', '#c7261c', rough=0.25, coat=0.5)
 leaf = mat('leaf', '#4f7d3f', rough=0.6)
 mango = mat('mango', '#f39a3a', rough=0.4)
-bread = noise_color(mat('bread', '#c98a4b', rough=0.7), '#b56f35', '#e0a865', scale=20, bump=0.2)
-sky = mat('sky', '#ffffff', emit='#fde8d0', estr=3.5)
 frame_white = mat('frame', '#f7f5f2', rough=0.4)
 flame = mat('flame', '#3c7dff', emit='#3c7dff', estr=12)
 ovenglow = mat('ovenglow', '#1a120c', rough=0.6, emit='#ff9a4a', estr=0.9)
@@ -167,14 +201,7 @@ box((wx0+wx1)/2 - 0.02, (wx0+wx1)/2 + 0.02, -0.01, 0.08, wz0, wz1, frame_white, 
 mx_ = (wx0+wx1)/2
 box(wx0, mx_ - 0.02, -0.01, 0.08, (wz0+wz1)/2 - 0.02, (wz0+wz1)/2 + 0.02, frame_white, 0); box(mx_ + 0.02, wx1, -0.01, 0.08, (wz0+wz1)/2 - 0.02, (wz0+wz1)/2 + 0.02, frame_white, 0)
 box(wx0 - 0.06, wx1 + 0.06, -0.14, 0.1, wz0 - 0.04, wz0, stone)
-_sky = box(-2, 2, 1.4, 1.42, 0.5, 4, sky, 0); _sky.visible_shadow = False
-for i, (gx, gz, gr) in enumerate([(-0.5, 1.55, 0.35), (0.0, 1.45, 0.3), (0.45, 1.6, 0.38), (-0.2, 1.75, 0.25)]):
-    _tr = sphere(gx, 1.0, gz, gr, mat('tree', '#6f9a58', rough=0.9, emit='#86b06a', estr=0.6)); _tr.visible_shadow = False
-# plant on sill
-cyl(X(505), -0.07, wz0, 0.06, 0.09, ceramic_or)
-for i in range(7):
-    a = i * 0.9
-    sphere(X(505) + 0.04 * math.cos(a), -0.07 + 0.03 * math.sin(a), wz0 + 0.12 + 0.02 * (i % 3), 0.045, leaf, (1, 0.6, 1.4))
+asset('potted_plant_04', (X(505), -0.04, wz0), rot=(0, 0, math.radians(20)), scale=0.95)
 
 # ---------- shelves, plates, jars ----------
 for y in (132, 258):
@@ -194,7 +221,7 @@ jar_z = Z(258)
 for i, (jx, jh) in enumerate([(62, 64), (130, 82), (198, 56), (266, 74), (334, 60)]):
     cx = X(jx + 26); h = jh * S * 1.15
     cyl(cx, -0.12, jar_z, 0.1, h, glass, bevel=0.01)
-    cyl(cx, -0.12, jar_z + 0.006, 0.09, h * 0.62, mat('fill%d' % i, fill_cols[i], rough=0.8))
+    cyl(cx, -0.12, jar_z + 0.006, 0.09, h * 0.62, noise_color(mat('fill%d' % i, fill_cols[i], rough=0.8), fill_cols[i], '#%02x%02x%02x' % tuple(int(int(fill_cols[i][k:k+2], 16) * 0.7) for k in (1, 3, 5)), scale=420, detail=2, bump=0.5))
     cyl(cx, -0.12, jar_z + h, 0.104, 0.035, ceramic_teal if i % 2 == 0 else oak2)
 pts['storage'] = (X(215), -0.12, jar_z + 0.18)
 
@@ -242,10 +269,8 @@ tube([(tx, -0.06, CT + 0.04), (tx, -0.06, CT + 0.32), (tx, -0.2, CT + 0.4), (tx,
 pts['kitchen-tools'] = (tx, -0.15, CT + 0.32)
 cx = X(734)
 cyl(cx, -0.18, CT, 0.075, 0.18, ceramic_teal, bevel=0.006)
-for i, (dx, tilt, m) in enumerate([(-0.03, -14, oak2), (0.0, 3, oak), (0.03, 15, oak2)]):
-    a = math.radians(tilt)
-    cyl(cx + dx, -0.18, CT + 0.05, 0.008, 0.36, m, rot=(0, a, 0))
-    sphere(cx + dx + 0.36 * math.sin(a) + 0.0, -0.18, CT + 0.05 + 0.36 * math.cos(a), 0.035, m, (1, 0.5, 1.5))
+for i, (dx, tilt, spin) in enumerate([(-0.025, -12, 0.3), (0.0, 2, 1.4), (0.025, 13, 2.6)]):
+    asset('wooden_spoon', (cx + dx, -0.18, CT + 0.03 + 0.194 * 1.25), rot=(math.radians(-90), math.radians(tilt), spin), scale=1.25)
 for k in range(4):
     torus(cx + 0.045, -0.2, CT + 0.36, 0.04, 0.003, chrome, rot=(math.radians(90), k * math.radians(45), 0))
 
@@ -256,10 +281,11 @@ o = bpy.context.object; o.scale = (0.11, 0.09, 0.17); put(o, oak, 0.01)
 for i in range(4):
     a = math.radians(-14 - 4 + i * 3)
     cyl(kx - 0.05 + i * 0.03, -0.28 + (i % 2) * 0.03, CT + 0.24, 0.016, 0.13, black, rot=(0, a, 0), verts=24)
-box(X(150), X(330), -0.42, -0.1, CT, CT + 0.03, oak2, 0.008)
-sphere(X(200), -0.3, CT + 0.075, 0.045, tomato)
-sphere(X(235), -0.25, CT + 0.075, 0.045, tomato)
-sphere(X(200), -0.3, CT + 0.12, 0.01, leaf)
+asset('wooden_cutting_board', (X(245), -0.27, CT), rot=(0, 0, math.radians(4)), scale=1.25)
+asset('yellow_onion', (X(200), -0.3, CT + 0.05), rot=(0, 0, 0.6))
+asset('yellow_onion', (X(222), -0.22, CT + 0.05), rot=(0, 0, 2.1), scale=0.9)
+asset('food_lime_01', (X(290), -0.3, CT + 0.05), rot=(math.radians(90), 0, 0.4))
+asset('jug_01', (X(95), -0.2, CT), rot=(0, 0, math.radians(200)), scale=0.95)
 pts['knives'] = (kx, -0.28, CT + 0.25)
 
 # ---------- blender ----------
@@ -287,22 +313,18 @@ for i in range(5):
 # oven interior light + loaf on tray
 bpy.ops.object.light_add(type='POINT', location=((ox0+ox1)/2, -0.45, 0.45)); L = bpy.context.object; L.data.energy = 35; L.data.color = (1, 0.6, 0.3)
 box(ox0 + 0.16, ox1 - 0.16, -0.6, -0.3, 0.3, 0.31, steel, 0)
-sphere((ox0+ox1)/2, -0.48, 0.34, 0.12, bread, (1.6, 0.8, 0.45))
+for k_, dx_ in enumerate((-0.22, 0.0, 0.22)):
+    asset('croissant', ((ox0+ox1)/2 + dx_, -0.45 + (k_ % 2) * 0.05, 0.31), rot=(0, 0, 0.3 * (k_ - 1)), scale=1.1)
 pts['baking'] = ((ox0+ox1)/2, -0.66, 0.42)
 box(ox0, ox1, -0.62, -0.02, CT - 0.045, CT, blackglass, 0.004)
 for (gx, gy) in ((X(985), -0.42), (X(1095), -0.42)):
     torus(gx, gy, CT + 0.012, 0.09, 0.008, black)
     torus(gx, gy, CT + 0.004, 0.05, 0.006, flame)
 px = X(985)
-cyl(px, -0.42, CT + 0.02, 0.17, 0.2, steel, bevel=0.004)
-cyl(px, -0.42, CT + 0.22, 0.172, 0.02, glass, r2=0.04, bevel=0)
-torus(px, -0.42, CT + 0.24, 0.025, 0.008, black)
-for s_ in (-1, 1):
-    torus(px + s_ * 0.19, -0.42, CT + 0.17, 0.035, 0.009, steel, rot=(math.radians(90), 0, 0))
+asset('pot_enamel_01', (px, -0.42, CT + 0.02), rot=(0, 0, math.radians(8)), scale=1.35)
 qx = X(1095)
-cyl(qx, -0.42, CT + 0.02, 0.15, 0.05, black, r2=0.165, bevel=0.003)
-cyl(qx + 0.16, -0.42, CT + 0.06, 0.013, 0.26, black, rot=(0, math.radians(80), 0), verts=16)
-pts['pots-pans'] = (px, -0.42, CT + 0.2)
+asset('brass_pan_01', (qx, -0.42, CT + 0.02), rot=(0, 0, math.radians(-120)), scale=1.5)
+pts['pots-pans'] = (px, -0.42, CT + 0.18)
 
 # ---------- prep table (foreground) ----------
 TY0, TY1 = -1.55, -1.0; TZ = 0.74
@@ -332,10 +354,10 @@ box(X(990), X(1060), -0.72, -0.7, 0.42, 0.66, towel, 0.01)
 box(X(990), X(1060), -0.725, -0.7, 0.47, 0.49, stripe, 0); box(X(990), X(1060), -0.725, -0.7, 0.5, 0.51, stripe, 0)
 # fruit bowl between blender and stove
 fb = X(905) - 0.0
-cyl(X(790), -0.3, CT, 0.13, 0.08, ceramic, r2=0.15, bevel=0.004)
-orange_m = mat('orangefruit', '#f08a1c', rough=0.45, coat=0.3); lime = mat('lime', '#7fb33a', rough=0.45, coat=0.3)
-for i, (ox_, oy_, m_) in enumerate([(-0.05, -0.02, orange_m), (0.05, 0.0, orange_m), (0.0, 0.04, lime), (0.0, -0.06, lime)]):
-    sphere(X(790) + ox_, -0.3 + oy_, CT + 0.11, 0.045, m_)
+asset('wooden_bowl_01', (X(790), -0.3, CT), scale=0.9)
+for name, ox_, oy_, oz_, rz_ in (('food_apple_01', -0.05, 0.0, 0.025, 0.3), ('food_apple_01', 0.05, 0.03, 0.025, 2.0),
+                                 ('food_lime_01', 0.0, -0.06, 0.03, 1.0), ('lemon', 0.01, 0.06, 0.08, 0.5), ('food_lime_01', 0.06, -0.04, 0.05, 2.5)):
+    asset(name, (X(790) + ox_, -0.3 + oy_, CT + oz_), rot=(0, 0, rz_))
 # oil bottles by the stove
 oil = mat('oil', '#b58a1e', rough=0.05, trans=1.0, ior=1.47)
 for i, bx_ in enumerate((X(892) - 0.12, X(892) - 0.04)):
@@ -352,7 +374,17 @@ for lx_, ly_ in ((X(300), -1.25), (X(600), -0.45)):
 
 # ---------- lights ----------
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
-world.node_tree.nodes['Background'].inputs['Color'].default_value = hexc('#f3e6d8'); world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.18
+_wn = world.node_tree; _bg = _wn.nodes['Background']; _out = _wn.nodes['World Output']
+_bg.inputs['Color'].default_value = hexc('#f3e6d8'); _bg.inputs['Strength'].default_value = 0.18
+_env = _wn.nodes.new('ShaderNodeTexEnvironment'); _env.image = bpy.data.images.load(PH + '/hdri/garden_nook.hdr')
+_tc = _wn.nodes.new('ShaderNodeTexCoord'); _mp = _wn.nodes.new('ShaderNodeMapping'); _mp.inputs['Rotation'].default_value = (0, 0, math.radians(float(os.environ.get('HDRI_ROT', '0'))))
+_wn.links.new(_tc.outputs['Generated'], _mp.inputs['Vector']); _wn.links.new(_mp.outputs['Vector'], _env.inputs['Vector'])
+_bg2 = _wn.nodes.new('ShaderNodeBackground'); _wn.links.new(_env.outputs['Color'], _bg2.inputs['Color']); _bg2.inputs['Strength'].default_value = 1.6
+_lp = _wn.nodes.new('ShaderNodeLightPath'); _mxw = _wn.nodes.new('ShaderNodeMixShader')
+_or = _wn.nodes.new('ShaderNodeMath'); _or.operation = 'MAXIMUM'
+_wn.links.new(_lp.outputs['Is Camera Ray'], _or.inputs[0]); _wn.links.new(_lp.outputs['Is Glossy Ray'], _or.inputs[1])
+_wn.links.new(_or.outputs[0], _mxw.inputs['Fac']); _wn.links.new(_bg.outputs[0], _mxw.inputs[1]); _wn.links.new(_bg2.outputs[0], _mxw.inputs[2])
+_wn.links.new(_mxw.outputs[0], _out.inputs['Surface'])
 bpy.ops.object.light_add(type='SUN', location=(0, 3, 4), rotation=(math.radians(-38), 0, math.radians(-22)))
 sun = bpy.context.object; sun.data.energy = 5.5; sun.data.color = (1, 0.88, 0.72); sun.data.angle = math.radians(3)
 bpy.ops.object.light_add(type='AREA', location=(0, -1.8, 3.1)); a = bpy.context.object; a.data.shape = 'RECTANGLE'; a.data.size = 4; a.data.size_y = 1.5; a.data.energy = 260; a.data.color = (1, 0.95, 0.88)
@@ -370,7 +402,7 @@ sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPL
 sc.cycles.use_denoising = True
 try: sc.cycles.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
-sc.cycles.max_bounces = 6
+sc.cycles.max_bounces = 8
 sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_percentage = 100
 try: sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
