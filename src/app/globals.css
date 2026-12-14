@@ -1,13 +1,14 @@
 :root {
-  --orange: #ff8a3d;
-  --orange-dark: #e2691f;
+  /* Brand accent (burgundy). Variable names kept from the earlier orange theme. */
+  --orange: #8b1e3f;
+  --orange-dark: #6e1530;
   --black: #111111;
   --white: #ffffff;
   --ink: #1f2328;
   --muted: #68717c;
   --line: #e6e8ec;
   --soft: #f7f8fa;
-  --soft-orange: #fff1e9;
+  --soft-orange: #fbeef1;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --success: #168253;
@@ -201,7 +202,7 @@ main {
 }
 
 .top-bar-delivery {
-  color: #ffd5c0;
+  color: #f1c6d1;
   font-weight: 700;
 }
 
@@ -820,7 +821,7 @@ select:focus,
 input:focus,
 textarea:focus {
   border-color: var(--orange);
-  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.13);
+  box-shadow: 0 0 0 3px rgba(139, 30, 63, 0.13);
 }
 
 .shop-results {
@@ -951,7 +952,7 @@ textarea:focus {
 .delivery-strip {
   align-items: center;
   background: var(--soft-orange);
-  border: 1px solid #ffd5c0;
+  border: 1px solid #f1c6d1;
   border-radius: var(--radius);
   display: flex;
   gap: 10px;
@@ -1423,7 +1424,7 @@ legend {
 }
 
 .footer-links a:hover {
-  color: #ffd5c0;
+  color: #f1c6d1;
 }
 
 .newsletter-form {
@@ -2367,7 +2368,7 @@ legend {
 .order-band {
   align-items: center;
   background: var(--soft-orange);
-  border: 1px solid #f6d6c3;
+  border: 1px solid #ecc6d0;
   border-radius: 18px;
   display: grid;
   gap: 20px;
@@ -2652,7 +2653,7 @@ legend {
   }
 
   .product-card:hover {
-    border-color: #f2c4a8;
+    border-color: #e4b3c0;
     box-shadow: 0 16px 34px rgba(27, 23, 20, 0.1);
     transform: translateY(-4px);
   }
@@ -2958,7 +2959,7 @@ legend {
 
   .order-band {
     animation: gradient-drift 12s ease-in-out infinite;
-    background: linear-gradient(120deg, #fff1e9, #ffe3d1, #fff7f1, #ffe3d1);
+    background: linear-gradient(120deg, #fbeef1, #f6dbe2, #fdf5f7, #f6dbe2);
     background-size: 300% 300%;
   }
 }
@@ -2985,7 +2986,7 @@ legend {
   line-height: 1;
   pointer-events: none;
   position: absolute;
-  -webkit-text-stroke: 1.5px rgba(255, 138, 61, 0.35);
+  -webkit-text-stroke: 1.5px rgba(139, 30, 63, 0.35);
   user-select: none;
   white-space: nowrap;
   z-index: 1;
@@ -3029,8 +3030,8 @@ legend {
 .gingham-band {
   background-color: #ffffff;
   background-image:
-    repeating-linear-gradient(0deg, rgba(255, 138, 61, 0.55) 0 10px, transparent 10px 20px),
-    repeating-linear-gradient(90deg, rgba(255, 138, 61, 0.55) 0 10px, transparent 10px 20px);
+    repeating-linear-gradient(0deg, rgba(139, 30, 63, 0.55) 0 10px, transparent 10px 20px),
+    repeating-linear-gradient(90deg, rgba(139, 30, 63, 0.55) 0 10px, transparent 10px 20px);
   border-radius: 0 0 14px 14px;
   height: 20px;
   margin: 0 24px;
@@ -3091,8 +3092,8 @@ legend {
 
 /* Hanging price tag */
 .price-tag {
-  background: #fff4ec;
-  border: 1.5px solid #f3b08a;
+  background: #fbeef1;
+  border: 1.5px solid #e2a9b8;
   border-radius: 4px 6px 6px 4px;
   clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
   display: inline-block;
@@ -3103,7 +3104,7 @@ legend {
 
 .price-tag::before {
   background: var(--white);
-  border: 1.5px solid #f3b08a;
+  border: 1.5px solid #e2a9b8;
   border-radius: 50%;
   content: "";
   height: 7px;
@@ -3268,7 +3269,7 @@ legend {
   }
 }
 
-/* Lighter orange: dark text on orange fills keeps buttons readable. */
+/* Burgundy fills carry white text. */
 .primary-button,
 .bag-button,
 .card-add,
@@ -3278,17 +3279,17 @@ legend {
 .social-links a,
 .category-pills button[aria-pressed="true"],
 .category-pills button[aria-pressed="true"] svg {
-  color: var(--charcoal);
+  color: var(--white);
 }
 
 .announce-bar {
-  color: var(--charcoal);
+  color: var(--white);
 }
 
 .primary-button:hover,
 .bag-button:hover,
 .card-add:hover {
-  background: #ff9d5c;
+  background: #a4284d;
 }
 
 .card-add.is-added {
@@ -3296,12 +3297,12 @@ legend {
 }
 
 .bag-count {
-  background: var(--charcoal);
-  color: var(--white);
+  background: var(--white);
+  color: var(--orange);
 }
 
 .hero-outline-word {
-  -webkit-text-stroke-color: rgba(255, 138, 61, 0.45);
+  -webkit-text-stroke-color: rgba(214, 120, 150, 0.5);
 }
 
 /* Phones: the plate sits on the photo, and touch gets the hover effects. */
@@ -3348,4 +3349,26 @@ legend {
       animation-delay: calc(150ms + var(--i) * 110ms), calc(1.4s + var(--i) * 300ms);
     }
   }
+}
+
+/* Burgundy hero card with light accents */
+.home-hero-card {
+  background: #3a0b1b;
+}
+
+.home-hero .eyebrow {
+  color: #f1c6d1;
+}
+
+.home-hero .primary-button {
+  background: #ffffff;
+  color: var(--orange);
+}
+
+.home-hero .primary-button:hover {
+  background: #fbeef1;
+}
+
+.hero-plate {
+  border-color: #b4385d;
 }
