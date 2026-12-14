@@ -4017,8 +4017,8 @@ legend {
 
 /* ---------- Real counter photo for the explorer ---------- */
 .explorer-scroll {
-  background: #1a1512;
-  border-color: #2a221d;
+  background: #eadccd;
+  border-color: #e4d6c8;
 }
 
 .explorer-frame {
@@ -4072,16 +4072,16 @@ legend {
 
 .scene-steam {
   fill: none;
-  left: 37.4%;
+  left: 82.7%;
   overflow: visible;
   pointer-events: none;
   position: absolute;
   stroke: rgba(255, 255, 255, 0.5);
   stroke-linecap: round;
   stroke-width: 3;
-  top: 57%;
+  top: 51%;
   transform: translate(-50%, -100%);
-  width: 4.5%;
+  width: 4%;
 }
 
 .scene-steam path {
@@ -4131,7 +4131,7 @@ legend {
 
 @media (prefers-reduced-motion: no-preference) {
   .scene-photo {
-    animation: photo-breathe 18s ease-in-out infinite alternate;
+    animation: photo-breathe 22s ease-in-out infinite alternate;
   }
 
   .scene-glint {

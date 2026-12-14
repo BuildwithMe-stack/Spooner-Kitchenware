@@ -16,17 +16,17 @@ import {
 } from "@/lib/data";
 import { CategoryIcon } from "./KitchenIcons";
 
-/** Where each category sits in the counter photo (percent of the photo). */
+/** Where each category sits in the rendered kitchen (percent of the image, from scripts/render-kitchen.py). */
 const spots = [
-  { slug: "pots-pans", label: "Cookware counter", x: 37.7, y: 66 },
-  { slug: "restaurant-supplies", label: "Stock pot shelf", x: 35.7, y: 23 },
-  { slug: "knives", label: "Knife block", x: 57.2, y: 52 },
-  { slug: "kitchen-tools", label: "Utensil caddy", x: 65.3, y: 59 },
-  { slug: "plates", label: "Plate stack", x: 53.3, y: 78 },
-  { slug: "cups-mugs", label: "Mugs", x: 69.5, y: 86 },
-  { slug: "electrical-appliances", label: "Blender", x: 85.1, y: 44 },
-  { slug: "baking", label: "Baking trays", x: 75.4, y: 18 },
-  { slug: "storage", label: "Pantry boxes", x: 93.6, y: 21 }
+  { slug: "plates", label: "Plate shelf", x: 14.2, y: 16 },
+  { slug: "storage", label: "Pantry jars", x: 18.9, y: 34.5 },
+  { slug: "knives", label: "Knife block", x: 34.6, y: 50.7 },
+  { slug: "kitchen-tools", label: "Sink & tools", x: 50, y: 48.3 },
+  { slug: "cups-mugs", label: "Mug rail", x: 67, y: 24.6 },
+  { slug: "electrical-appliances", label: "Blender", x: 70.4, y: 49 },
+  { slug: "pots-pans", label: "Stove", x: 82.7, y: 52.5 },
+  { slug: "baking", label: "Oven", x: 87.7, y: 79.4 },
+  { slug: "restaurant-supplies", label: "Prep table", x: 27.1, y: 64.7 }
 ];
 
 
@@ -132,7 +132,7 @@ export function KitchenExplorer() {
             </span>
           ))}
         </h1>
-        <p>Tap the pots, knives, plates or blender on our counter to see what we stock, with prices.</p>
+        <p>Tap the stove, the shelves, the sink or the oven to see what we stock there, with prices.</p>
       </div>
 
       <div className={`explorer-stage ${active ? "has-active" : ""}`} ref={stageRef}>
@@ -144,8 +144,8 @@ export function KitchenExplorer() {
           >
             <div className="scene-photo">
               <Image
-                src="/images/kitchen-counter.webp"
-                alt="Spooner's counter: pots, knives, utensils, plates, mugs, a blender and pantry boxes"
+                src="/images/kitchen-render.webp"
+                alt="A kitchen with a stove and oven, plate shelf, pantry jars, knife block, sink, mug rail, blender and prep table"
                 fill
                 priority
                 sizes="(max-width: 860px) 900px, 1400px"
@@ -226,7 +226,7 @@ export function KitchenExplorer() {
           ) : (
             <div className="panel-inner panel-welcome" key="welcome">
               <span className="panel-tap" aria-hidden="true" />
-              <h2>Tap anything on the counter</h2>
+              <h2>Tap anything in the kitchen</h2>
               <p>Each spot opens that part of our range. Add to your bag, or send the list to us on WhatsApp.</p>
               <div className="hero-actions">
                 <a className="primary-button" href="#catalogue">
