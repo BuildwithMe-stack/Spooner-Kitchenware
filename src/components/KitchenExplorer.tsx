@@ -18,15 +18,15 @@ import { CategoryIcon } from "./KitchenIcons";
 
 /** Where each category sits in the rendered kitchen (percent of the image, from scripts/render-kitchen.py). */
 const spots = [
-  { slug: "plates", label: "Plate shelf", x: 14.2, y: 16 },
-  { slug: "storage", label: "Pantry jars", x: 18.9, y: 34.5 },
-  { slug: "knives", label: "Knife block", x: 34.6, y: 50.7 },
-  { slug: "kitchen-tools", label: "Sink & tools", x: 50, y: 48.3 },
-  { slug: "cups-mugs", label: "Mug rail", x: 67, y: 24.6 },
-  { slug: "electrical-appliances", label: "Blender", x: 70.4, y: 49 },
-  { slug: "pots-pans", label: "Stove", x: 82.7, y: 52.5 },
-  { slug: "baking", label: "Oven", x: 87.7, y: 79.4 },
-  { slug: "restaurant-supplies", label: "Prep table", x: 27.1, y: 64.7 }
+  { slug: "plates", label: "Plate shelf", x: 15.3, y: 12.9 },
+  { slug: "storage", label: "Pantry jars", x: 20.3, y: 31.8 },
+  { slug: "knives", label: "Knife block", x: 36.8, y: 48.0 },
+  { slug: "kitchen-tools", label: "Sink & tools", x: 51.3, y: 45.5 },
+  { slug: "cups-mugs", label: "Mug rail", x: 66.9, y: 23.1 },
+  { slug: "electrical-appliances", label: "Blender", x: 70.4, y: 46.2 },
+  { slug: "pots-pans", label: "Stove", x: 81.8, y: 49.5 },
+  { slug: "baking", label: "Oven", x: 86.6, y: 74.0 },
+  { slug: "restaurant-supplies", label: "Prep table", x: 32.7, y: 62.8 }
 ];
 
 

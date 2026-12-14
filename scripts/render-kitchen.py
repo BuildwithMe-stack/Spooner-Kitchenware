@@ -58,7 +58,7 @@ def wood(name, c1, c2):
 def tiles(name):
     m = mat(name, '#f4efe8', rough=0.15, coat=0.4)
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    t = nt.nodes.new('ShaderNodeTexBrick'); t.inputs['Scale'].default_value = 14; t.inputs['Mortar Size'].default_value = 0.012
+    t = nt.nodes.new('ShaderNodeTexBrick'); t.inputs['Scale'].default_value = 1; t.inputs['Mortar Size'].default_value = 0.003; t.inputs['Brick Width'].default_value = 0.15; t.inputs['Row Height'].default_value = 0.075
     t.inputs['Color1'].default_value = hexc('#f6f2ec'); t.inputs['Color2'].default_value = hexc('#efe8df'); t.inputs['Mortar'].default_value = hexc('#cfc4b8')
     t.offset = 0.5; t.squash = 1.0
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(90), 0, 0)
@@ -107,20 +107,35 @@ def tube(points, r, m):
 
 # ---------- materials ----------
 TEAL = '#16353a'; ORANGE = '#e8662c'
-wall = mat('wall', '#eadccd', rough=0.9)
+wall = noise_color(mat('wall', '#eadccd', rough=0.9), '#ecdfd1', '#e3d4c4', scale=40, bump=0.04)
 tile = tiles('tile')
 teal = mat('teal', TEAL, rough=0.35, coat=0.3)
 teal_dark = mat('teal_dark', '#0f2629', rough=0.5)
 brass = mat('brass', '#c98a4b', rough=0.25, metal=1.0)
 steel = mat('steel', '#d9dde0', rough=0.18, metal=1.0)
-brushed = mat('brushed', '#c8cdd1', rough=0.32, metal=1.0)
+brushed = mat('brushed', '#c8cdd1', rough=0.3, metal=1.0)
+brushed.node_tree.nodes['Principled BSDF'].inputs['Anisotropic'].default_value = 0.7
 chrome = mat('chrome', '#eef1f3', rough=0.05, metal=1.0)
 black = mat('black', '#151515', rough=0.4)
 blackglass = mat('blackglass', '#0b0b0c', rough=0.05, coat=1.0)
-stone = noise_color(mat('stone', '#ece6df', rough=0.2, coat=0.6), '#efe9e2', '#d9d0c6', scale=6, bump=0.02)
+stone = mat('stone', '#ece6df', rough=0.15, coat=0.7)
+_nt = stone.node_tree; _b = _nt.nodes['Principled BSDF']
+_w = _nt.nodes.new('ShaderNodeTexWave'); _w.inputs['Scale'].default_value = 2.5; _w.inputs['Distortion'].default_value = 14; _w.inputs['Detail'].default_value = 8; _w.inputs['Detail Scale'].default_value = 2
+_r = _nt.nodes.new('ShaderNodeValToRGB'); _r.color_ramp.elements[0].position = 0.0; _r.color_ramp.elements[0].color = hexc('#b9aea3'); _r.color_ramp.elements[1].position = 0.12; _r.color_ramp.elements[1].color = hexc('#f3efea')
+_nt.links.new(_w.outputs['Fac'], _r.inputs['Fac']); _nt.links.new(_r.outputs['Color'], _b.inputs['Base Color'])
 oak = wood('oak', '#b07a4c', '#d6a676')
 oak2 = wood('oak2', '#9c6a40', '#c8945f')
-floor = wood('floor', '#8a6446', '#b48a64')
+floor = mat('floortile', '#cfc6bb', rough=0.25, coat=0.3)
+_nt = floor.node_tree; _b = _nt.nodes['Principled BSDF']
+_t = _nt.nodes.new('ShaderNodeTexBrick'); _t.inputs['Scale'].default_value = 1; _t.inputs['Mortar Size'].default_value = 0.004
+_t.inputs['Brick Width'].default_value = 0.6; _t.inputs['Row Height'].default_value = 0.6; _t.offset = 0.0
+_t.inputs['Color1'].default_value = hexc('#bfb4a7'); _t.inputs['Color2'].default_value = hexc('#b3a89b'); _t.inputs['Mortar'].default_value = hexc('#9d9286')
+_n = _nt.nodes.new('ShaderNodeTexNoise'); _n.inputs['Scale'].default_value = 3
+_mx = _nt.nodes.new('ShaderNodeMixRGB'); _mx.blend_type = 'MULTIPLY'; _mx.inputs['Fac'].default_value = 0.15
+_nt.links.new(_t.outputs['Color'], _mx.inputs[1]); _nt.links.new(_n.outputs['Color'], _mx.inputs[2]); _nt.links.new(_mx.outputs['Color'], _b.inputs['Base Color'])
+_tc = _nt.nodes.new('ShaderNodeTexCoord'); _nt.links.new(_tc.outputs['Object'], _t.inputs['Vector'])
+_bn = _nt.nodes.new('ShaderNodeBump'); _bn.inputs['Strength'].default_value = 0.3; _bn.invert = True
+_nt.links.new(_t.outputs['Fac'], _bn.inputs['Height']); _nt.links.new(_bn.outputs['Normal'], _b.inputs['Normal'])
 ceramic = mat('ceramic', '#fbfaf7', rough=0.12, coat=0.5)
 ceramic_or = mat('ceramic_or', ORANGE, rough=0.15, coat=0.5)
 ceramic_teal = mat('ceramic_teal', TEAL, rough=0.15, coat=0.5)
@@ -152,9 +167,9 @@ box((wx0+wx1)/2 - 0.02, (wx0+wx1)/2 + 0.02, -0.01, 0.08, wz0, wz1, frame_white, 
 mx_ = (wx0+wx1)/2
 box(wx0, mx_ - 0.02, -0.01, 0.08, (wz0+wz1)/2 - 0.02, (wz0+wz1)/2 + 0.02, frame_white, 0); box(mx_ + 0.02, wx1, -0.01, 0.08, (wz0+wz1)/2 - 0.02, (wz0+wz1)/2 + 0.02, frame_white, 0)
 box(wx0 - 0.06, wx1 + 0.06, -0.14, 0.1, wz0 - 0.04, wz0, stone)
-box(-2, 2, 1.4, 1.42, 0.5, 4, sky, 0)
+_sky = box(-2, 2, 1.4, 1.42, 0.5, 4, sky, 0); _sky.visible_shadow = False
 for i, (gx, gz, gr) in enumerate([(-0.5, 1.55, 0.35), (0.0, 1.45, 0.3), (0.45, 1.6, 0.38), (-0.2, 1.75, 0.25)]):
-    sphere(gx, 1.0, gz, gr, mat('tree', '#6f9a58', rough=0.9, emit='#86b06a', estr=0.6))
+    _tr = sphere(gx, 1.0, gz, gr, mat('tree', '#6f9a58', rough=0.9, emit='#86b06a', estr=0.6)); _tr.visible_shadow = False
 # plant on sill
 cyl(X(505), -0.07, wz0, 0.06, 0.09, ceramic_or)
 for i in range(7):
@@ -211,6 +226,8 @@ box(-6, 6, -0.55, 0, 0, 0.1, black, 0)
 for x in range(0, 890, 148):
     x0 = X(x) + 0.006; x1 = X(min(x + 148, 890)) - 0.006
     box(x0, x1, -0.625, -0.6, 0.11, CT - 0.055, teal, 0.006)
+    for (a0, a1, b0, b1) in ((x0 + 0.05, x1 - 0.05, 0.16, 0.2), (x0 + 0.05, x1 - 0.05, CT - 0.145, CT - 0.105), (x0 + 0.05, x0 + 0.09, 0.2, CT - 0.145), (x1 - 0.09, x1 - 0.05, 0.2, CT - 0.145)):
+        box(a0, a1, -0.635, -0.625, b0, b1, teal, 0.003)
     hx = (x0 + x1) / 2
     box(hx - 0.07, hx + 0.07, -0.645, -0.625, CT - 0.12, CT - 0.105, brass, 0.004)
 box(X(1150), 6, -0.6, 0, 0.1, CT - 0.045, teal, 0.006)
@@ -308,20 +325,46 @@ sphere(dx, -1.26, TZ + 0.07, 0.21, steel, (1, 0.75, 0.5))
 sphere(dx, -1.26, TZ + 0.18, 0.02, black)
 pts['restaurant-supplies'] = (dx, -1.26, TZ + 0.12)
 
+# ---------- extra detail ----------
+towel = mat('towel', '#f2e8dc', rough=0.95)
+stripe = mat('stripe', ORANGE, rough=0.95)
+box(X(990), X(1060), -0.72, -0.7, 0.42, 0.66, towel, 0.01)
+box(X(990), X(1060), -0.725, -0.7, 0.47, 0.49, stripe, 0); box(X(990), X(1060), -0.725, -0.7, 0.5, 0.51, stripe, 0)
+# fruit bowl between blender and stove
+fb = X(905) - 0.0
+cyl(X(790), -0.3, CT, 0.13, 0.08, ceramic, r2=0.15, bevel=0.004)
+orange_m = mat('orangefruit', '#f08a1c', rough=0.45, coat=0.3); lime = mat('lime', '#7fb33a', rough=0.45, coat=0.3)
+for i, (ox_, oy_, m_) in enumerate([(-0.05, -0.02, orange_m), (0.05, 0.0, orange_m), (0.0, 0.04, lime), (0.0, -0.06, lime)]):
+    sphere(X(790) + ox_, -0.3 + oy_, CT + 0.11, 0.045, m_)
+# oil bottles by the stove
+oil = mat('oil', '#b58a1e', rough=0.05, trans=1.0, ior=1.47)
+for i, bx_ in enumerate((X(892) - 0.12, X(892) - 0.04)):
+    cyl(bx_, -0.12, CT, 0.03, 0.22 + i * 0.03, oil, bevel=0.004)
+    cyl(bx_, -0.12, CT + 0.22 + i * 0.03, 0.012, 0.05, black)
+# pendant lights over the prep table and sink
+shade = mat('shade', TEAL, rough=0.35, metal=0.3)
+bulb = mat('bulb', '#ffffff', emit='#ffd9a8', estr=25)
+for lx_, ly_ in ((X(300), -1.25), (X(600), -0.45)):
+    cyl(lx_, ly_, 2.25, 0.004, 1.0, black)
+    cyl(lx_, ly_, 2.05, 0.17, 0.2, shade, r2=0.03, bevel=0.003)
+    sphere(lx_, ly_, 2.07, 0.045, bulb)
+    bpy.ops.object.light_add(type='POINT', location=(lx_, ly_, 2.0)); _pl = bpy.context.object; _pl.data.energy = 45; _pl.data.color = (1, 0.82, 0.6); _pl.data.shadow_soft_size = 0.05
+
 # ---------- lights ----------
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
 world.node_tree.nodes['Background'].inputs['Color'].default_value = hexc('#f3e6d8'); world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.18
-bpy.ops.object.light_add(type='SUN', location=(0, 3, 4), rotation=(math.radians(-58), math.radians(-12), math.radians(-12)))
-sun = bpy.context.object; sun.data.energy = 3.2; sun.data.color = (1, 0.88, 0.72); sun.data.angle = math.radians(3)
-bpy.ops.object.light_add(type='AREA', location=(0, -1.8, 3.1)); a = bpy.context.object; a.data.shape = 'RECTANGLE'; a.data.size = 4; a.data.size_y = 1.5; a.data.energy = 380; a.data.color = (1, 0.95, 0.88)
-bpy.ops.object.light_add(type='AREA', location=(0, -6, 1.6), rotation=(math.radians(90), 0, 0)); f = bpy.context.object; f.data.size = 6; f.data.energy = 110; f.data.color = (1, 0.97, 0.94)
+bpy.ops.object.light_add(type='SUN', location=(0, 3, 4), rotation=(math.radians(-38), 0, math.radians(-22)))
+sun = bpy.context.object; sun.data.energy = 5.5; sun.data.color = (1, 0.88, 0.72); sun.data.angle = math.radians(3)
+bpy.ops.object.light_add(type='AREA', location=(0, -1.8, 3.1)); a = bpy.context.object; a.data.shape = 'RECTANGLE'; a.data.size = 4; a.data.size_y = 1.5; a.data.energy = 260; a.data.color = (1, 0.95, 0.88)
+bpy.ops.object.light_add(type='AREA', location=(0, -6, 1.6), rotation=(math.radians(90), 0, 0)); f = bpy.context.object; f.data.size = 6; f.data.energy = 75; f.data.color = (1, 0.97, 0.94)
 # under-shelf strip lights
 for y in (132, 258):
     bpy.ops.object.light_add(type='AREA', location=(X(225), -0.15, Z(y) - 0.05)); u = bpy.context.object; u.data.shape = 'RECTANGLE'; u.data.size = 1.6; u.data.size_y = 0.05; u.data.energy = 18; u.data.color = (1, 0.8, 0.6)
 
 # ---------- camera ----------
-bpy.ops.object.camera_add(location=(0, -6.3, Z(320)), rotation=(math.radians(90), 0, 0))
-cam = bpy.context.object; sc.camera = cam; cam.data.lens = 40; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36
+bpy.ops.object.camera_add(location=(-0.95, -6.0, Z(320) + 0.12), rotation=(math.radians(88), 0, math.radians(-8.5)))
+cam = bpy.context.object; sc.camera = cam; cam.data.lens = 37; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36
+cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 5.9; cam.data.dof.aperture_fstop = 4.0
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True
