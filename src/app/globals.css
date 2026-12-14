@@ -1,14 +1,16 @@
 :root {
-  /* Brand accent (burgundy). Variable names kept from the earlier orange theme. */
-  --orange: #8b1e3f;
-  --orange-dark: #6e1530;
+  /* Logo colours: orange K (accent) and deep teal S (fills, dark surfaces). */
+  --orange: #e8662c;
+  --orange-dark: #c44f17;
   --black: #111111;
   --white: #ffffff;
   --ink: #1f2328;
   --muted: #68717c;
   --line: #e6e8ec;
   --soft: #f7f8fa;
-  --soft-orange: #fbeef1;
+  --soft-orange: #fdf0e8;
+  --teal: #16353a;
+  --teal-soft: #e8f0f0;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --success: #168253;
@@ -202,7 +204,7 @@ main {
 }
 
 .top-bar-delivery {
-  color: #f1c6d1;
+  color: #f6c3a5;
   font-weight: 700;
 }
 
@@ -821,7 +823,7 @@ select:focus,
 input:focus,
 textarea:focus {
   border-color: var(--orange);
-  box-shadow: 0 0 0 3px rgba(139, 30, 63, 0.13);
+  box-shadow: 0 0 0 3px rgba(232, 102, 44, 0.13);
 }
 
 .shop-results {
@@ -952,7 +954,7 @@ textarea:focus {
 .delivery-strip {
   align-items: center;
   background: var(--soft-orange);
-  border: 1px solid #f1c6d1;
+  border: 1px solid #f6c3a5;
   border-radius: var(--radius);
   display: flex;
   gap: 10px;
@@ -1424,7 +1426,7 @@ legend {
 }
 
 .footer-links a:hover {
-  color: #f1c6d1;
+  color: #f6c3a5;
 }
 
 .newsletter-form {
@@ -2653,7 +2655,7 @@ legend {
   }
 
   .product-card:hover {
-    border-color: #e4b3c0;
+    border-color: #f3c2a6;
     box-shadow: 0 16px 34px rgba(27, 23, 20, 0.1);
     transform: translateY(-4px);
   }
@@ -2959,7 +2961,7 @@ legend {
 
   .order-band {
     animation: gradient-drift 12s ease-in-out infinite;
-    background: linear-gradient(120deg, #fbeef1, #f6dbe2, #fdf5f7, #f6dbe2);
+    background: linear-gradient(120deg, #fdf0e8, #f6dbe2, #fdf5f7, #f6dbe2);
     background-size: 300% 300%;
   }
 }
@@ -2986,7 +2988,7 @@ legend {
   line-height: 1;
   pointer-events: none;
   position: absolute;
-  -webkit-text-stroke: 1.5px rgba(139, 30, 63, 0.35);
+  -webkit-text-stroke: 1.5px rgba(232, 102, 44, 0.35);
   user-select: none;
   white-space: nowrap;
   z-index: 1;
@@ -3030,8 +3032,8 @@ legend {
 .gingham-band {
   background-color: #ffffff;
   background-image:
-    repeating-linear-gradient(0deg, rgba(139, 30, 63, 0.55) 0 10px, transparent 10px 20px),
-    repeating-linear-gradient(90deg, rgba(139, 30, 63, 0.55) 0 10px, transparent 10px 20px);
+    repeating-linear-gradient(0deg, rgba(232, 102, 44, 0.55) 0 10px, transparent 10px 20px),
+    repeating-linear-gradient(90deg, rgba(232, 102, 44, 0.55) 0 10px, transparent 10px 20px);
   border-radius: 0 0 14px 14px;
   height: 20px;
   margin: 0 24px;
@@ -3092,7 +3094,7 @@ legend {
 
 /* Hanging price tag */
 .price-tag {
-  background: #fbeef1;
+  background: #fdf0e8;
   border: 1.5px solid #e2a9b8;
   border-radius: 4px 6px 6px 4px;
   clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
@@ -3289,7 +3291,7 @@ legend {
 .primary-button:hover,
 .bag-button:hover,
 .card-add:hover {
-  background: #a4284d;
+  background: #234a50;
 }
 
 .card-add.is-added {
@@ -3302,7 +3304,7 @@ legend {
 }
 
 .hero-outline-word {
-  -webkit-text-stroke-color: rgba(214, 120, 150, 0.5);
+  -webkit-text-stroke-color: rgba(232, 102, 44, 0.5);
 }
 
 /* Phones: the plate sits on the photo, and touch gets the hover effects. */
@@ -3353,11 +3355,11 @@ legend {
 
 /* Burgundy hero card with light accents */
 .home-hero-card {
-  background: #3a0b1b;
+  background: #16353a;
 }
 
 .home-hero .eyebrow {
-  color: #f1c6d1;
+  color: #f6c3a5;
 }
 
 .home-hero .primary-button {
@@ -3366,11 +3368,11 @@ legend {
 }
 
 .home-hero .primary-button:hover {
-  background: #fbeef1;
+  background: #fdf0e8;
 }
 
 .hero-plate {
-  border-color: #b4385d;
+  border-color: #f08a55;
 }
 
 /* ---------- Tap-a-kitchen explorer (homepage entry) ---------- */
@@ -3413,8 +3415,8 @@ legend {
 }
 
 .explorer-scroll {
-  background: #fbf1f3;
-  border: 1px solid #f0dde2;
+  background: #fbf6f1;
+  border: 1px solid #ebe0d6;
   border-radius: 22px;
   overflow: hidden;
 }
@@ -3478,7 +3480,7 @@ legend {
   background: var(--orange);
   border: 3px solid #ffffff;
   border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(139, 30, 63, 0.35);
+  box-shadow: 0 4px 12px rgba(232, 102, 44, 0.35);
   height: 20px;
   position: relative;
   transition: transform 250ms ease;
@@ -3929,7 +3931,7 @@ legend {
 
 /* Sharper, smoother pass */
 .explorer-scroll {
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px rgba(58, 11, 27, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px rgba(22, 53, 58, 0.08);
 }
 
 .explorer-pin .pin-dot,
@@ -3946,7 +3948,7 @@ legend {
 }
 
 .panel-item:hover {
-  border-color: #e7c9d1;
+  border-color: #efd3c2;
   transform: translateX(2px);
 }
 
@@ -3964,4 +3966,51 @@ legend {
   .kitchen-svg .mug {
     animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
+}
+
+/* Logo colours: teal fills with white text, orange as the accent. */
+.primary-button,
+.bag-button,
+.card-add,
+.signin-dot,
+.newsletter-form button,
+.category-pills button[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.primary-button:hover,
+.bag-button:hover,
+.card-add:hover {
+  background: #234a50;
+}
+
+.card-add.is-added {
+  background: var(--orange-dark);
+}
+
+.eyebrow,
+.panel-more,
+.panel-empty a {
+  color: var(--orange-dark);
+}
+
+.panel-icon {
+  color: var(--orange-dark);
+}
+
+.explorer-pin .pin-dot {
+  background: var(--orange);
+}
+
+.bag-count {
+  color: var(--teal);
+}
+
+.announce-bar {
+  background: var(--orange-dark);
+}
+
+.member-bar {
+  background: var(--teal);
 }

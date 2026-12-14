@@ -295,20 +295,20 @@ function KitchenScene({ active }: { active: string | null }) {
     >
       <defs>
         <pattern id="tiles" width="40" height="40" patternUnits="userSpaceOnUse">
-          <rect width="40" height="40" fill="#fdf6f7" />
-          <path d="M40 0H0V40" fill="none" stroke="#f0dde2" strokeWidth="2" />
+          <rect width="40" height="40" fill="#fcf9f6" />
+          <path d="M40 0H0V40" fill="none" stroke="#eadfd6" strokeWidth="2" />
         </pattern>
         <radialGradient id="ovenGlow" cx="50%" cy="60%" r="60%">
           <stop offset="0%" stopColor="#f6a96b" />
-          <stop offset="100%" stopColor="#5a1428" />
+          <stop offset="100%" stopColor="#1d3438" />
         </radialGradient>
         <linearGradient id="wallShade" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#f6e4e8" />
-          <stop offset="100%" stopColor="#fdf5f6" />
+          <stop offset="0%" stopColor="#f3ebe4" />
+          <stop offset="100%" stopColor="#fbf8f4" />
         </linearGradient>
         <linearGradient id="cabinet" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#962247" />
-          <stop offset="100%" stopColor="#7c1a38" />
+          <stop offset="0%" stopColor="#1f454b" />
+          <stop offset="100%" stopColor="#132e33" />
         </linearGradient>
         <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0%" stopColor="#d79a68" />
@@ -340,19 +340,19 @@ function KitchenScene({ active }: { active: string | null }) {
           </g>
           <rect x="470" y="50" width="240" height="200" rx="6" fill="none" stroke="#ffffff" strokeWidth="12" />
           <path d="M590 50v200M470 150h240" stroke="#ffffff" strokeWidth="8" />
-          <rect x="456" y="250" width="268" height="12" rx="3" fill="#ead2d8" />
+          <rect x="456" y="250" width="268" height="12" rx="3" fill="#e8dcd2" />
           <path d="M488 250c0-14 10-22 18-22s16 8 16 22z" fill="#5f8f5a" />
-          <rect x="492" y="238" width="26" height="14" rx="3" fill="#b4385d" />
+          <rect x="492" y="238" width="26" height="14" rx="3" fill="#e8662c" />
         </g>
 
         {/* Hood */}
-        <path d="M990 0h70v70h-70z" fill="#e7dadd" />
-        <path d="M940 70h170l26 110H914z" fill="#efe4e6" stroke="#dcc8cd" strokeWidth="3" />
-        <rect x="914" y="176" width="222" height="12" rx="3" fill="#dcc8cd" />
+        <path d="M990 0h70v70h-70z" fill="#e2dbd5" />
+        <path d="M940 70h170l26 110H914z" fill="#ece6e1" stroke="#d6ccc4" strokeWidth="3" />
+        <rect x="914" y="176" width="222" height="12" rx="3" fill="#d6ccc4" />
 
         {/* Shelves */}
-        <rect x="44" y="144" width="362" height="8" rx="4" fill="#3a0b1b" opacity="0.08" />
-        <rect x="44" y="270" width="362" height="8" rx="4" fill="#3a0b1b" opacity="0.08" />
+        <rect x="44" y="144" width="362" height="8" rx="4" fill="#0f2629" opacity="0.08" />
+        <rect x="44" y="270" width="362" height="8" rx="4" fill="#0f2629" opacity="0.08" />
         <rect x="40" y="132" width="370" height="12" rx="3" fill="url(#wood)" stroke="#a96c42" strokeWidth="2" />
         <rect x="40" y="258" width="370" height="12" rx="3" fill="url(#wood)" stroke="#a96c42" strokeWidth="2" />
         <path d="M70 144v14M380 144v14M70 270v14M380 270v14" stroke="#a96c42" strokeWidth="6" strokeLinecap="round" />
@@ -362,29 +362,29 @@ function KitchenScene({ active }: { active: string | null }) {
       <g className={spot("plates")}>
         {[90, 158, 226].map((cx) => (
           <g key={cx}>
-            <circle cx={cx} cy="96" r="34" fill="#ffffff" stroke="#e7c9d1" strokeWidth="3" />
-            <circle cx={cx} cy="96" r="20" fill="none" stroke="#b4385d" strokeWidth="3" />
-            <path d={`M${cx - 24} 80a28 28 0 0 1 18 -12`} stroke="#f3dde3" strokeWidth="4" strokeLinecap="round" fill="none" />
+            <circle cx={cx} cy="96" r="34" fill="#ffffff" stroke="#ecd8cc" strokeWidth="3" />
+            <circle cx={cx} cy="96" r="20" fill="none" stroke="#e8662c" strokeWidth="3" />
+            <path d={`M${cx - 24} 80a28 28 0 0 1 18 -12`} stroke="#f6e7dd" strokeWidth="4" strokeLinecap="round" fill="none" />
           </g>
         ))}
-        <ellipse cx="335" cy="128" rx="50" ry="6" fill="#ffffff" stroke="#e7c9d1" strokeWidth="3" />
-        <ellipse cx="335" cy="117" rx="46" ry="6" fill="#ffffff" stroke="#e7c9d1" strokeWidth="3" />
-        <path d="M295 104q40 22 80 0" fill="#ffffff" stroke="#8b1e3f" strokeWidth="3" />
+        <ellipse cx="335" cy="128" rx="50" ry="6" fill="#ffffff" stroke="#ecd8cc" strokeWidth="3" />
+        <ellipse cx="335" cy="117" rx="46" ry="6" fill="#ffffff" stroke="#ecd8cc" strokeWidth="3" />
+        <path d="M295 104q40 22 80 0" fill="#ffffff" stroke="#16353a" strokeWidth="3" />
       </g>
 
       {/* Pantry jars on the second shelf */}
       <g className={spot("storage")}>
         {[
           { x: 62, h: 64, fill: "#e6b76a" },
-          { x: 130, h: 82, fill: "#b4385d" },
+          { x: 130, h: 82, fill: "#e8662c" },
           { x: 198, h: 56, fill: "#9c6b4a" },
           { x: 266, h: 74, fill: "#f2e2c4" },
           { x: 334, h: 60, fill: "#7a9a5a" }
         ].map((jar) => (
           <g key={jar.x}>
-            <rect x={jar.x} y={258 - jar.h} width="52" height={jar.h} rx="8" fill="#ffffff" stroke="#e1c3cb" strokeWidth="3" />
+            <rect x={jar.x} y={258 - jar.h} width="52" height={jar.h} rx="8" fill="#ffffff" stroke="#e3d3c7" strokeWidth="3" />
             <rect x={jar.x + 5} y={258 - jar.h * 0.6} width="42" height={jar.h * 0.6 - 4} rx="5" fill={jar.fill} />
-            <rect x={jar.x - 3} y={250 - jar.h} width="58" height="12" rx="4" fill="#8b1e3f" />
+            <rect x={jar.x - 3} y={250 - jar.h} width="58" height="12" rx="4" fill="#16353a" />
             <rect x={jar.x + 8} y={266 - jar.h} width="7" height={jar.h - 22} rx="3.5" fill="url(#glass)" />
           </g>
         ))}
@@ -394,14 +394,14 @@ function KitchenScene({ active }: { active: string | null }) {
       <g className={spot("cups-mugs")}>
         <path d="M740 118h150" stroke="#a96c42" strokeWidth="6" strokeLinecap="round" />
         {[
-          { x: 762, fill: "#8b1e3f" },
+          { x: 762, fill: "#16353a" },
           { x: 812, fill: "#ffffff" },
           { x: 862, fill: "#e6b76a" }
         ].map((mug, index) => (
           <g key={mug.x} className="mug" style={{ ["--m" as string]: index }}>
             <path d={`M${mug.x} 118v10`} stroke="#6b4a3a" strokeWidth="3" />
-            <rect x={mug.x - 15} y="140" width="30" height="34" rx="5" fill={mug.fill} stroke="#8b1e3f" strokeWidth="3" />
-            <path d={`M${mug.x + 15} 147h4a7 7 0 0 1 0 14h-4`} fill="none" stroke="#8b1e3f" strokeWidth="3" />
+            <rect x={mug.x - 15} y="140" width="30" height="34" rx="5" fill={mug.fill} stroke="#16353a" strokeWidth="3" />
+            <path d={`M${mug.x + 15} 147h4a7 7 0 0 1 0 14h-4`} fill="none" stroke="#16353a" strokeWidth="3" />
             <path d={`M${mug.x} 128q0 6 -4 12`} fill="none" stroke="#6b4a3a" strokeWidth="3" />
           </g>
         ))}
@@ -412,17 +412,17 @@ function KitchenScene({ active }: { active: string | null }) {
         <rect y="380" width={W} height="14" fill="#efe1d8" />
         <rect y="392" width={W} height="10" fill="#d8c0b2" />
         <rect y="402" width="890" height="188" fill="url(#cabinet)" />
-        <rect y="402" width="890" height="8" fill="#3a0b1b" opacity="0.18" />
-        <rect y="374" width={W} height="6" fill="#3a0b1b" opacity="0.06" />
+        <rect y="402" width="890" height="8" fill="#0f2629" opacity="0.18" />
+        <rect y="374" width={W} height="6" fill="#0f2629" opacity="0.06" />
         {[0, 148, 296, 444, 592, 740].map((x) => (
           <g key={x}>
-            <rect x={x + 10} y="414" width="128" height="164" rx="6" fill="none" stroke="#6e1530" strokeWidth="4" />
-            <rect x={x + 62} y="428" width="24" height="6" rx="3" fill="#f1c6d1" />
+            <rect x={x + 10} y="414" width="128" height="164" rx="6" fill="none" stroke="#0f2629" strokeWidth="4" />
+            <rect x={x + 62} y="428" width="24" height="6" rx="3" fill="#f6c3a5" />
           </g>
         ))}
-        <rect y="590" width={W} height="50" fill="#efdce1" />
-        <rect y="590" width={W} height="10" fill="#3a0b1b" opacity="0.08" />
-        <rect y="590" width={W} height="6" fill="#e2c7cf" />
+        <rect y="590" width={W} height="50" fill="#eadfd5" />
+        <rect y="590" width={W} height="10" fill="#0f2629" opacity="0.08" />
+        <rect y="590" width={W} height="6" fill="#dccbbd" />
       </g>
 
       {/* Knife block and board */}
@@ -441,7 +441,7 @@ function KitchenScene({ active }: { active: string | null }) {
         <path d="M590 380v-60a26 26 0 0 1 52 0v8" fill="none" stroke="url(#steel)" strokeWidth="10" strokeLinecap="round" />
         <path d="M590 380v-60a26 26 0 0 1 52 0v8" fill="none" stroke="#9aa3ab" strokeWidth="2" opacity="0.6" />
         <circle className="drip" cx="642" cy="340" r="4" fill="#8fc3e0" />
-        <rect x="712" y="318" width="44" height="62" rx="8" fill="#ffffff" stroke="#e1c3cb" strokeWidth="3" />
+        <rect x="712" y="318" width="44" height="62" rx="8" fill="#ffffff" stroke="#e3d3c7" strokeWidth="3" />
         <path d="M722 318l-10 -48M734 318v-58M746 318l12 -44" stroke="#a96c42" strokeWidth="5" strokeLinecap="round" />
         <ellipse cx="712" cy="262" rx="9" ry="14" fill="#d9a16f" />
         <path d="M734 260c-10 -10 -10 -26 0 -32 10 6 10 22 0 32" fill="none" stroke="#9aa3ab" strokeWidth="3" />
@@ -451,18 +451,18 @@ function KitchenScene({ active }: { active: string | null }) {
       {/* Blender */}
       <g className={spot("electrical-appliances")}>
         <g className="blender">
-          <rect x="818" y="344" width="60" height="36" rx="8" fill="#3a0b1b" />
-          <circle cx="848" cy="362" r="6" fill="#f1c6d1" />
+          <rect x="818" y="344" width="60" height="36" rx="8" fill="#0f2629" />
+          <circle cx="848" cy="362" r="6" fill="#f6c3a5" />
           <path d="M824 344l-6 -74h72l-6 74z" fill="#eef5f8" stroke="#9fb6c2" strokeWidth="3" />
-          <path className="smoothie" d="M823 336l-4 -40h70l-4 40z" fill="#e88aa5" />
+          <path className="smoothie" d="M823 336l-4 -40h70l-4 40z" fill="#f39a5f" />
           <path d="M830 334l-4 -56" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
-          <rect x="814" y="260" width="80" height="12" rx="5" fill="#3a0b1b" />
+          <rect x="814" y="260" width="80" height="12" rx="5" fill="#0f2629" />
         </g>
       </g>
 
       {/* Stove: cooktop, pot, pan, flames, steam */}
       <g className={spot("pots-pans")}>
-        <g className="steam-group" fill="none" stroke="#d9c4ca" strokeWidth="4" strokeLinecap="round">
+        <g className="steam-group" fill="none" stroke="#d6ccc4" strokeWidth="4" strokeLinecap="round">
           <path className="steam-line" d="M960 300c-10 -14 10 -22 0 -36s10 -22 0 -36" pathLength={1} />
           <path className="steam-line" d="M990 296c-10 -14 10 -22 0 -36s10 -22 0 -36" pathLength={1} />
           <path className="steam-line" d="M1020 300c-10 -14 10 -22 0 -36s10 -22 0 -36" pathLength={1} />
@@ -474,18 +474,18 @@ function KitchenScene({ active }: { active: string | null }) {
         </g>
         <rect x="934" y="306" width="110" height="72" rx="8" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
         <rect x="950" y="318" width="8" height="50" rx="4" fill="#ffffff" opacity="0.8" />
-        <rect x="926" y="300" width="126" height="10" rx="5" fill="#8b1e3f" />
-        <rect x="981" y="290" width="16" height="10" rx="4" fill="#3a0b1b" />
-        <path d="M934 322h-14M1044 322h14" stroke="#3a0b1b" strokeWidth="7" strokeLinecap="round" />
+        <rect x="926" y="300" width="126" height="10" rx="5" fill="#16353a" />
+        <rect x="981" y="290" width="16" height="10" rx="4" fill="#0f2629" />
+        <path d="M934 322h-14M1044 322h14" stroke="#0f2629" strokeWidth="7" strokeLinecap="round" />
         <path d="M1060 366h70l-6 14h-58z" fill="#2a2a2e" />
-        <path d="M1130 370l50 -10" stroke="#3a0b1b" strokeWidth="8" strokeLinecap="round" />
+        <path d="M1130 370l50 -10" stroke="#0f2629" strokeWidth="8" strokeLinecap="round" />
       </g>
 
       {/* Oven */}
       <g className={spot("baking")}>
-        <rect x="900" y="402" width="250" height="188" rx="6" fill="#efe7e9" stroke="#d7c3c8" strokeWidth="3" />
+        <rect x="900" y="402" width="250" height="188" rx="6" fill="#efebe7" stroke="#d6ccc4" strokeWidth="3" />
         {[940, 980, 1020, 1060, 1100].map((cx) => (
-          <circle key={cx} cx={cx} cy="424" r="8" fill="#3a0b1b" />
+          <circle key={cx} cx={cx} cy="424" r="8" fill="#0f2629" />
         ))}
         <rect x="922" y="444" width="206" height="10" rx="5" fill="#bfaaa0" />
         <rect className="oven-window" x="930" y="466" width="190" height="104" rx="12" fill="url(#ovenGlow)" />
@@ -501,14 +501,14 @@ function KitchenScene({ active }: { active: string | null }) {
           <rect x="40" y="586" width="320" height="10" rx="4" fill="#a96c42" />
           <path d="M60 484v146M340 484v146" stroke="#a96c42" strokeWidth="12" strokeLinecap="round" />
           <rect x="28" y="470" width="344" height="16" rx="5" fill="url(#wood)" stroke="#a96c42" strokeWidth="3" />
-          <ellipse cx="200" cy="632" rx="190" ry="7" fill="#3a0b1b" opacity="0.1" />
+          <ellipse cx="200" cy="632" rx="190" ry="7" fill="#0f2629" opacity="0.1" />
           <rect x="74" y="388" width="116" height="82" rx="8" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
           <rect x="88" y="400" width="8" height="60" rx="4" fill="#ffffff" opacity="0.8" />
           <rect x="66" y="382" width="132" height="10" rx="5" fill="#9aa3ab" />
           <path d="M74 408h-12M190 408h12" stroke="#5a6068" strokeWidth="7" strokeLinecap="round" />
           <path d="M214 470v-14h140v14z" fill="#c9ced3" stroke="#8f989f" strokeWidth="3" />
           <path d="M222 456c0 -40 124 -40 124 0z" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
-          <circle cx="284" cy="418" r="6" fill="#3a0b1b" />
+          <circle cx="284" cy="418" r="6" fill="#0f2629" />
           {[548, 560, 572].map((y) => (
             <rect key={y} x="88" y={y} width="224" height="10" rx="3" fill="#dfe3e7" stroke="#9aa3ab" strokeWidth="2" />
           ))}
