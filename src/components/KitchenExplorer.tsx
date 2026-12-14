@@ -41,6 +41,13 @@ export function KitchenExplorer() {
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [entering, setEntering] = useState(true);
+
+  // The scene's pop-in plays once, on arrival only.
+  useEffect(() => {
+    const id = window.setTimeout(() => setEntering(false), 1800);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const category = categories.find((item) => item.slug === active);
   const items = useMemo(
@@ -61,20 +68,31 @@ export function KitchenExplorer() {
     const stage = stageRef.current;
     if (!stage || !window.matchMedia("(pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Ease toward the pointer every frame, and stop once settled.
     let frame = 0;
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+    const tick = () => {
+      current.x += (target.x - current.x) * 0.08;
+      current.y += (target.y - current.y) * 0.08;
+      stage.style.setProperty("--px", current.x.toFixed(4));
+      stage.style.setProperty("--py", current.y.toFixed(4));
+      const settled = Math.abs(target.x - current.x) < 0.0005 && Math.abs(target.y - current.y) < 0.0005;
+      frame = settled ? 0 : requestAnimationFrame(tick);
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
     const onMove = (event: PointerEvent) => {
       const rect = stage.getBoundingClientRect();
-      const px = (event.clientX - rect.left) / rect.width - 0.5;
-      const py = (event.clientY - rect.top) / rect.height - 0.5;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        stage.style.setProperty("--px", px.toFixed(3));
-        stage.style.setProperty("--py", py.toFixed(3));
-      });
+      target.x = (event.clientX - rect.left) / rect.width - 0.5;
+      target.y = (event.clientY - rect.top) / rect.height - 0.5;
+      kick();
     };
     const onLeave = () => {
-      stage.style.setProperty("--px", "0");
-      stage.style.setProperty("--py", "0");
+      target.x = 0;
+      target.y = 0;
+      kick();
     };
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerleave", onLeave);
@@ -86,11 +104,20 @@ export function KitchenExplorer() {
   }, []);
 
   const choose = (slug: string) => {
-    setActive((current) => (current === slug ? null : slug));
-    // On phones the panel sits below the scene: bring it into view.
-    if (window.matchMedia("(max-width: 860px)").matches) {
-      window.setTimeout(() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    const opening = active !== slug;
+    setActive(opening ? slug : null);
+    if (!opening || !window.matchMedia("(max-width: 860px)").matches) return;
+    const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    // Phones: glide the panorama to the spot, then bring the panel into view.
+    const el = scrollRef.current;
+    const spot = spots.find((item) => item.slug === slug);
+    if (el && spot) {
+      el.scrollTo({ left: (spot.x / W) * el.scrollWidth - el.clientWidth / 2, behavior: smooth });
     }
+    window.setTimeout(
+      () => panelRef.current?.scrollIntoView({ behavior: smooth, block: "nearest" }),
+      smooth === "smooth" ? 450 : 0
+    );
   };
 
   return (
@@ -111,7 +138,7 @@ export function KitchenExplorer() {
 
       <div className={`explorer-stage ${active ? "has-active" : ""}`} ref={stageRef}>
         <div className="explorer-scroll" ref={scrollRef}>
-          <div className="explorer-scene">
+          <div className={`explorer-scene ${entering ? "is-entering" : ""}`}>
             <KitchenScene active={active} />
             {spots.map((spot, index) => {
               const name = categories.find((item) => item.slug === spot.slug)?.name ?? spot.label;
@@ -259,7 +286,13 @@ function PanelItem({ product, index }: { product: Product; index: number }) {
 function KitchenScene({ active }: { active: string | null }) {
   const spot = (slug: string) => `spot spot-${slug} ${active === slug ? "is-active" : ""}`;
   return (
-    <svg className="kitchen-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Illustrated kitchen">
+    <svg
+      className="kitchen-svg"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Illustrated kitchen"
+      shapeRendering="geometricPrecision"
+    >
       <defs>
         <pattern id="tiles" width="40" height="40" patternUnits="userSpaceOnUse">
           <rect width="40" height="40" fill="#fdf6f7" />
@@ -269,6 +302,22 @@ function KitchenScene({ active }: { active: string | null }) {
           <stop offset="0%" stopColor="#f6a96b" />
           <stop offset="100%" stopColor="#5a1428" />
         </radialGradient>
+        <linearGradient id="wallShade" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#f6e4e8" />
+          <stop offset="100%" stopColor="#fdf5f6" />
+        </linearGradient>
+        <linearGradient id="cabinet" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#962247" />
+          <stop offset="100%" stopColor="#7c1a38" />
+        </linearGradient>
+        <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#d79a68" />
+          <stop offset="100%" stopColor="#b97a4b" />
+        </linearGradient>
+        <linearGradient id="glass" x1="0" x2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id="steel" x1="0" x2="1">
           <stop offset="0%" stopColor="#c9ced3" />
           <stop offset="45%" stopColor="#eef1f3" />
@@ -278,7 +327,7 @@ function KitchenScene({ active }: { active: string | null }) {
 
       {/* Back wall layer */}
       <g className="layer-back">
-        <rect width={W} height={H} fill="#fbf1f3" />
+        <rect width={W} height={H} fill="url(#wallShade)" />
         <rect y="290" width={W} height="92" fill="url(#tiles)" />
 
         {/* Window */}
@@ -302,8 +351,10 @@ function KitchenScene({ active }: { active: string | null }) {
         <rect x="914" y="176" width="222" height="12" rx="3" fill="#dcc8cd" />
 
         {/* Shelves */}
-        <rect x="40" y="132" width="370" height="12" rx="3" fill="#c98a5a" />
-        <rect x="40" y="258" width="370" height="12" rx="3" fill="#c98a5a" />
+        <rect x="44" y="144" width="362" height="8" rx="4" fill="#3a0b1b" opacity="0.08" />
+        <rect x="44" y="270" width="362" height="8" rx="4" fill="#3a0b1b" opacity="0.08" />
+        <rect x="40" y="132" width="370" height="12" rx="3" fill="url(#wood)" stroke="#a96c42" strokeWidth="2" />
+        <rect x="40" y="258" width="370" height="12" rx="3" fill="url(#wood)" stroke="#a96c42" strokeWidth="2" />
         <path d="M70 144v14M380 144v14M70 270v14M380 270v14" stroke="#a96c42" strokeWidth="6" strokeLinecap="round" />
       </g>
 
@@ -313,6 +364,7 @@ function KitchenScene({ active }: { active: string | null }) {
           <g key={cx}>
             <circle cx={cx} cy="96" r="34" fill="#ffffff" stroke="#e7c9d1" strokeWidth="3" />
             <circle cx={cx} cy="96" r="20" fill="none" stroke="#b4385d" strokeWidth="3" />
+            <path d={`M${cx - 24} 80a28 28 0 0 1 18 -12`} stroke="#f3dde3" strokeWidth="4" strokeLinecap="round" fill="none" />
           </g>
         ))}
         <ellipse cx="335" cy="128" rx="50" ry="6" fill="#ffffff" stroke="#e7c9d1" strokeWidth="3" />
@@ -333,6 +385,7 @@ function KitchenScene({ active }: { active: string | null }) {
             <rect x={jar.x} y={258 - jar.h} width="52" height={jar.h} rx="8" fill="#ffffff" stroke="#e1c3cb" strokeWidth="3" />
             <rect x={jar.x + 5} y={258 - jar.h * 0.6} width="42" height={jar.h * 0.6 - 4} rx="5" fill={jar.fill} />
             <rect x={jar.x - 3} y={250 - jar.h} width="58" height="12" rx="4" fill="#8b1e3f" />
+            <rect x={jar.x + 8} y={266 - jar.h} width="7" height={jar.h - 22} rx="3.5" fill="url(#glass)" />
           </g>
         ))}
       </g>
@@ -358,7 +411,9 @@ function KitchenScene({ active }: { active: string | null }) {
       <g className="layer-mid">
         <rect y="380" width={W} height="14" fill="#efe1d8" />
         <rect y="392" width={W} height="10" fill="#d8c0b2" />
-        <rect y="402" width="890" height="188" fill="#8b1e3f" />
+        <rect y="402" width="890" height="188" fill="url(#cabinet)" />
+        <rect y="402" width="890" height="8" fill="#3a0b1b" opacity="0.18" />
+        <rect y="374" width={W} height="6" fill="#3a0b1b" opacity="0.06" />
         {[0, 148, 296, 444, 592, 740].map((x) => (
           <g key={x}>
             <rect x={x + 10} y="414" width="128" height="164" rx="6" fill="none" stroke="#6e1530" strokeWidth="4" />
@@ -366,6 +421,7 @@ function KitchenScene({ active }: { active: string | null }) {
           </g>
         ))}
         <rect y="590" width={W} height="50" fill="#efdce1" />
+        <rect y="590" width={W} height="10" fill="#3a0b1b" opacity="0.08" />
         <rect y="590" width={W} height="6" fill="#e2c7cf" />
       </g>
 
@@ -399,6 +455,7 @@ function KitchenScene({ active }: { active: string | null }) {
           <circle cx="848" cy="362" r="6" fill="#f1c6d1" />
           <path d="M824 344l-6 -74h72l-6 74z" fill="#eef5f8" stroke="#9fb6c2" strokeWidth="3" />
           <path className="smoothie" d="M823 336l-4 -40h70l-4 40z" fill="#e88aa5" />
+          <path d="M830 334l-4 -56" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
           <rect x="814" y="260" width="80" height="12" rx="5" fill="#3a0b1b" />
         </g>
       </g>
@@ -416,6 +473,7 @@ function KitchenScene({ active }: { active: string | null }) {
           ))}
         </g>
         <rect x="934" y="306" width="110" height="72" rx="8" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
+        <rect x="950" y="318" width="8" height="50" rx="4" fill="#ffffff" opacity="0.8" />
         <rect x="926" y="300" width="126" height="10" rx="5" fill="#8b1e3f" />
         <rect x="981" y="290" width="16" height="10" rx="4" fill="#3a0b1b" />
         <path d="M934 322h-14M1044 322h14" stroke="#3a0b1b" strokeWidth="7" strokeLinecap="round" />
@@ -432,6 +490,7 @@ function KitchenScene({ active }: { active: string | null }) {
         <rect x="922" y="444" width="206" height="10" rx="5" fill="#bfaaa0" />
         <rect className="oven-window" x="930" y="466" width="190" height="104" rx="12" fill="url(#ovenGlow)" />
         <path d="M968 548h114" stroke="#c9ced3" strokeWidth="5" strokeLinecap="round" />
+        <path d="M944 478l40 0l-26 80h-14z" fill="#ffffff" opacity="0.12" />
         <path className="bread" d="M990 546c0 -26 70 -26 70 0z" fill="#d9a16f" stroke="#a96c42" strokeWidth="3" />
         <path d="M1008 532l8 -6M1024 530l8 -6M1040 532l8 -6" stroke="#a96c42" strokeWidth="3" strokeLinecap="round" />
       </g>
@@ -441,8 +500,10 @@ function KitchenScene({ active }: { active: string | null }) {
         <g className={spot("restaurant-supplies")}>
           <rect x="40" y="586" width="320" height="10" rx="4" fill="#a96c42" />
           <path d="M60 484v146M340 484v146" stroke="#a96c42" strokeWidth="12" strokeLinecap="round" />
-          <rect x="28" y="470" width="344" height="16" rx="5" fill="#c98a5a" stroke="#a96c42" strokeWidth="3" />
+          <rect x="28" y="470" width="344" height="16" rx="5" fill="url(#wood)" stroke="#a96c42" strokeWidth="3" />
+          <ellipse cx="200" cy="632" rx="190" ry="7" fill="#3a0b1b" opacity="0.1" />
           <rect x="74" y="388" width="116" height="82" rx="8" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
+          <rect x="88" y="400" width="8" height="60" rx="4" fill="#ffffff" opacity="0.8" />
           <rect x="66" y="382" width="132" height="10" rx="5" fill="#9aa3ab" />
           <path d="M74 408h-12M190 408h12" stroke="#5a6068" strokeWidth="7" strokeLinecap="round" />
           <path d="M214 470v-14h140v14z" fill="#c9ced3" stroke="#8f989f" strokeWidth="3" />
