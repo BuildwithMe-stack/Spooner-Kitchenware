@@ -1,6 +1,6 @@
 import { BookOpen, MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 import { HomeCatalogue } from "@/components/HomeCatalogue";
-import { HomeHero } from "@/components/HomeHero";
+import { KitchenExplorer } from "@/components/KitchenExplorer";
 import { CategoryIcon } from "@/components/KitchenIcons";
 import { locationName, phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
 
@@ -23,7 +23,7 @@ const marquee = [
 export default function HomePage() {
   return (
     <>
-      <HomeHero />
+      <KitchenExplorer />
 
       <section className="promise-strip reveal" aria-label="Why shop with Spooner">
         {promises.map((item, index) => {
