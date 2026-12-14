@@ -16,21 +16,19 @@ import {
 } from "@/lib/data";
 import { CategoryIcon } from "./KitchenIcons";
 
-/** Where each category lives in the drawn kitchen (pin in scene units, 1200 x 640). */
+/** Where each category sits in the counter photo (percent of the photo). */
 const spots = [
-  { slug: "plates", label: "Plate shelf", x: 165, y: 70 },
-  { slug: "storage", label: "Pantry jars", x: 215, y: 196 },
-  { slug: "knives", label: "Knife block", x: 120, y: 296 },
-  { slug: "kitchen-tools", label: "Sink & tools", x: 600, y: 318 },
-  { slug: "cups-mugs", label: "Mug rail", x: 812, y: 136 },
-  { slug: "electrical-appliances", label: "Blender", x: 845, y: 262 },
-  { slug: "pots-pans", label: "Stove", x: 985, y: 296 },
-  { slug: "baking", label: "Oven", x: 1020, y: 500 },
-  { slug: "restaurant-supplies", label: "Prep table", x: 230, y: 440 }
+  { slug: "pots-pans", label: "Cookware counter", x: 37.7, y: 66 },
+  { slug: "restaurant-supplies", label: "Stock pot shelf", x: 35.7, y: 23 },
+  { slug: "knives", label: "Knife block", x: 57.2, y: 52 },
+  { slug: "kitchen-tools", label: "Utensil caddy", x: 65.3, y: 59 },
+  { slug: "plates", label: "Plate stack", x: 53.3, y: 78 },
+  { slug: "cups-mugs", label: "Mugs", x: 69.5, y: 86 },
+  { slug: "electrical-appliances", label: "Blender", x: 85.1, y: 44 },
+  { slug: "baking", label: "Baking trays", x: 75.4, y: 18 },
+  { slug: "storage", label: "Pantry boxes", x: 93.6, y: 21 }
 ];
 
-const W = 1200;
-const H = 640;
 
 /**
  * Homepage entry: an illustrated kitchen. Tapping the stove, shelves, sink and
@@ -50,6 +48,7 @@ export function KitchenExplorer() {
   }, []);
 
   const category = categories.find((item) => item.slug === active);
+  const focus = spots.find((item) => item.slug === active);
   const items = useMemo(
     () => (category ? products.filter((product) => product.category === category.name) : []),
     [category]
@@ -112,7 +111,7 @@ export function KitchenExplorer() {
     const el = scrollRef.current;
     const spot = spots.find((item) => item.slug === slug);
     if (el && spot) {
-      el.scrollTo({ left: (spot.x / W) * el.scrollWidth - el.clientWidth / 2, behavior: smooth });
+      el.scrollTo({ left: (spot.x / 100) * el.scrollWidth - el.clientWidth / 2, behavior: smooth });
     }
     window.setTimeout(
       () => panelRef.current?.scrollIntoView({ behavior: smooth, block: "nearest" }),
@@ -133,13 +132,32 @@ export function KitchenExplorer() {
             </span>
           ))}
         </h1>
-        <p>Tap the stove, the shelves, the sink or the oven to see what we stock there, with prices.</p>
+        <p>Tap the pots, knives, plates or blender on our counter to see what we stock, with prices.</p>
       </div>
 
       <div className={`explorer-stage ${active ? "has-active" : ""}`} ref={stageRef}>
         <div className="explorer-scroll" ref={scrollRef}>
-          <div className={`explorer-scene ${entering ? "is-entering" : ""}`}>
-            <KitchenScene active={active} />
+          <div className="explorer-frame">
+          <div
+            className={`explorer-scene ${entering ? "is-entering" : ""} ${focus ? "is-zoomed" : ""}`}
+            style={focus ? { ["--fx" as string]: `${focus.x}%`, ["--fy" as string]: `${focus.y}%` } : undefined}
+          >
+            <div className="scene-photo">
+              <Image
+                src="/images/kitchen-counter.webp"
+                alt="Spooner's counter: pots, knives, utensils, plates, mugs, a blender and pantry boxes"
+                fill
+                priority
+                sizes="(max-width: 860px) 900px, 1400px"
+              />
+            </div>
+            <div className="scene-glint" aria-hidden="true" />
+            <svg className="scene-steam" viewBox="0 0 60 120" aria-hidden="true">
+              <path d="M18 118c-8-14 8-22 0-36s8-22 0-36" pathLength={1} />
+              <path d="M32 114c-8-14 8-22 0-36s8-22 0-36" pathLength={1} />
+              <path d="M46 118c-8-14 8-22 0-36s8-22 0-36" pathLength={1} />
+            </svg>
+            <div className="scene-spotlight" aria-hidden="true" />
             {spots.map((spot, index) => {
               const name = categories.find((item) => item.slug === spot.slug)?.name ?? spot.label;
               return (
@@ -148,8 +166,8 @@ export function KitchenExplorer() {
                   type="button"
                   className={`explorer-pin ${active === spot.slug ? "is-active" : ""}`}
                   style={{
-                    left: `${(spot.x / W) * 100}%`,
-                    top: `${(spot.y / H) * 100}%`,
+                    left: `${spot.x}%`,
+                    top: `${spot.y}%`,
                     ["--i" as string]: index
                   }}
                   aria-pressed={active === spot.slug}
@@ -163,6 +181,7 @@ export function KitchenExplorer() {
                 </button>
               );
             })}
+          </div>
           </div>
         </div>
         <p className="explorer-swipe" aria-hidden="true">
@@ -207,7 +226,7 @@ export function KitchenExplorer() {
           ) : (
             <div className="panel-inner panel-welcome" key="welcome">
               <span className="panel-tap" aria-hidden="true" />
-              <h2>Tap anything in the kitchen</h2>
+              <h2>Tap anything on the counter</h2>
               <p>Each spot opens that part of our range. Add to your bag, or send the list to us on WhatsApp.</p>
               <div className="hero-actions">
                 <a className="primary-button" href="#catalogue">
@@ -279,241 +298,5 @@ function PanelItem({ product, index }: { product: Product; index: number }) {
         {added ? "Added" : "Add"}
       </button>
     </li>
-  );
-}
-
-/** The drawn kitchen. Each category's object is a group that lifts when active. */
-function KitchenScene({ active }: { active: string | null }) {
-  const spot = (slug: string) => `spot spot-${slug} ${active === slug ? "is-active" : ""}`;
-  return (
-    <svg
-      className="kitchen-svg"
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Illustrated kitchen"
-      shapeRendering="geometricPrecision"
-    >
-      <defs>
-        <pattern id="tiles" width="40" height="40" patternUnits="userSpaceOnUse">
-          <rect width="40" height="40" fill="#fcf9f6" />
-          <path d="M40 0H0V40" fill="none" stroke="#eadfd6" strokeWidth="2" />
-        </pattern>
-        <radialGradient id="ovenGlow" cx="50%" cy="60%" r="60%">
-          <stop offset="0%" stopColor="#f6a96b" />
-          <stop offset="100%" stopColor="#1d3438" />
-        </radialGradient>
-        <linearGradient id="wallShade" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#f3ebe4" />
-          <stop offset="100%" stopColor="#fbf8f4" />
-        </linearGradient>
-        <linearGradient id="cabinet" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#1f454b" />
-          <stop offset="100%" stopColor="#132e33" />
-        </linearGradient>
-        <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#d79a68" />
-          <stop offset="100%" stopColor="#b97a4b" />
-        </linearGradient>
-        <linearGradient id="glass" x1="0" x2="1">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="steel" x1="0" x2="1">
-          <stop offset="0%" stopColor="#c9ced3" />
-          <stop offset="45%" stopColor="#eef1f3" />
-          <stop offset="100%" stopColor="#aeb5bc" />
-        </linearGradient>
-      </defs>
-
-      {/* Back wall layer */}
-      <g className="layer-back">
-        <rect width={W} height={H} fill="url(#wallShade)" />
-        <rect y="290" width={W} height="92" fill="url(#tiles)" />
-
-        {/* Window */}
-        <g className="kitchen-window">
-          <rect x="470" y="50" width="240" height="200" rx="6" fill="#fdeee4" />
-          <circle className="sun" cx="650" cy="105" r="26" fill="#f6c177" />
-          <g className="cloud">
-            <ellipse cx="540" cy="120" rx="34" ry="14" fill="#ffffff" />
-            <ellipse cx="562" cy="110" rx="22" ry="14" fill="#ffffff" />
-          </g>
-          <rect x="470" y="50" width="240" height="200" rx="6" fill="none" stroke="#ffffff" strokeWidth="12" />
-          <path d="M590 50v200M470 150h240" stroke="#ffffff" strokeWidth="8" />
-          <rect x="456" y="250" width="268" height="12" rx="3" fill="#e8dcd2" />
-          <path d="M488 250c0-14 10-22 18-22s16 8 16 22z" fill="#5f8f5a" />
-          <rect x="492" y="238" width="26" height="14" rx="3" fill="#e8662c" />
-        </g>
-
-        {/* Hood */}
-        <path d="M990 0h70v70h-70z" fill="#e2dbd5" />
-        <path d="M940 70h170l26 110H914z" fill="#ece6e1" stroke="#d6ccc4" strokeWidth="3" />
-        <rect x="914" y="176" width="222" height="12" rx="3" fill="#d6ccc4" />
-
-        {/* Shelves */}
-        <rect x="44" y="144" width="362" height="8" rx="4" fill="#0f2629" opacity="0.08" />
-        <rect x="44" y="270" width="362" height="8" rx="4" fill="#0f2629" opacity="0.08" />
-        <rect x="40" y="132" width="370" height="12" rx="3" fill="url(#wood)" stroke="#a96c42" strokeWidth="2" />
-        <rect x="40" y="258" width="370" height="12" rx="3" fill="url(#wood)" stroke="#a96c42" strokeWidth="2" />
-        <path d="M70 144v14M380 144v14M70 270v14M380 270v14" stroke="#a96c42" strokeWidth="6" strokeLinecap="round" />
-      </g>
-
-      {/* Plates on the top shelf */}
-      <g className={spot("plates")}>
-        {[90, 158, 226].map((cx) => (
-          <g key={cx}>
-            <circle cx={cx} cy="96" r="34" fill="#ffffff" stroke="#ecd8cc" strokeWidth="3" />
-            <circle cx={cx} cy="96" r="20" fill="none" stroke="#e8662c" strokeWidth="3" />
-            <path d={`M${cx - 24} 80a28 28 0 0 1 18 -12`} stroke="#f6e7dd" strokeWidth="4" strokeLinecap="round" fill="none" />
-          </g>
-        ))}
-        <ellipse cx="335" cy="128" rx="50" ry="6" fill="#ffffff" stroke="#ecd8cc" strokeWidth="3" />
-        <ellipse cx="335" cy="117" rx="46" ry="6" fill="#ffffff" stroke="#ecd8cc" strokeWidth="3" />
-        <path d="M295 104q40 22 80 0" fill="#ffffff" stroke="#16353a" strokeWidth="3" />
-      </g>
-
-      {/* Pantry jars on the second shelf */}
-      <g className={spot("storage")}>
-        {[
-          { x: 62, h: 64, fill: "#e6b76a" },
-          { x: 130, h: 82, fill: "#e8662c" },
-          { x: 198, h: 56, fill: "#9c6b4a" },
-          { x: 266, h: 74, fill: "#f2e2c4" },
-          { x: 334, h: 60, fill: "#7a9a5a" }
-        ].map((jar) => (
-          <g key={jar.x}>
-            <rect x={jar.x} y={258 - jar.h} width="52" height={jar.h} rx="8" fill="#ffffff" stroke="#e3d3c7" strokeWidth="3" />
-            <rect x={jar.x + 5} y={258 - jar.h * 0.6} width="42" height={jar.h * 0.6 - 4} rx="5" fill={jar.fill} />
-            <rect x={jar.x - 3} y={250 - jar.h} width="58" height="12" rx="4" fill="#16353a" />
-            <rect x={jar.x + 8} y={266 - jar.h} width="7" height={jar.h - 22} rx="3.5" fill="url(#glass)" />
-          </g>
-        ))}
-      </g>
-
-      {/* Mug rail */}
-      <g className={spot("cups-mugs")}>
-        <path d="M740 118h150" stroke="#a96c42" strokeWidth="6" strokeLinecap="round" />
-        {[
-          { x: 762, fill: "#16353a" },
-          { x: 812, fill: "#ffffff" },
-          { x: 862, fill: "#e6b76a" }
-        ].map((mug, index) => (
-          <g key={mug.x} className="mug" style={{ ["--m" as string]: index }}>
-            <path d={`M${mug.x} 118v10`} stroke="#6b4a3a" strokeWidth="3" />
-            <rect x={mug.x - 15} y="140" width="30" height="34" rx="5" fill={mug.fill} stroke="#16353a" strokeWidth="3" />
-            <path d={`M${mug.x + 15} 147h4a7 7 0 0 1 0 14h-4`} fill="none" stroke="#16353a" strokeWidth="3" />
-            <path d={`M${mug.x} 128q0 6 -4 12`} fill="none" stroke="#6b4a3a" strokeWidth="3" />
-          </g>
-        ))}
-      </g>
-
-      {/* Counter and cabinets */}
-      <g className="layer-mid">
-        <rect y="380" width={W} height="14" fill="#efe1d8" />
-        <rect y="392" width={W} height="10" fill="#d8c0b2" />
-        <rect y="402" width="890" height="188" fill="url(#cabinet)" />
-        <rect y="402" width="890" height="8" fill="#0f2629" opacity="0.18" />
-        <rect y="374" width={W} height="6" fill="#0f2629" opacity="0.06" />
-        {[0, 148, 296, 444, 592, 740].map((x) => (
-          <g key={x}>
-            <rect x={x + 10} y="414" width="128" height="164" rx="6" fill="none" stroke="#0f2629" strokeWidth="4" />
-            <rect x={x + 62} y="428" width="24" height="6" rx="3" fill="#f6c3a5" />
-          </g>
-        ))}
-        <rect y="590" width={W} height="50" fill="#eadfd5" />
-        <rect y="590" width={W} height="10" fill="#0f2629" opacity="0.08" />
-        <rect y="590" width={W} height="6" fill="#dccbbd" />
-      </g>
-
-      {/* Knife block and board */}
-      <g className={spot("knives")}>
-        <path d="M150 288l20 -54M134 286l12 -56M118 290l4 -48" stroke="#2a1a17" strokeWidth="9" strokeLinecap="round" />
-        <path d="M86 380l18 -92 72 10v82z" fill="#c98a5a" stroke="#a96c42" strokeWidth="3" />
-        <rect x="200" y="364" width="170" height="16" rx="8" fill="#d9a16f" stroke="#a96c42" strokeWidth="3" />
-        <circle cx="250" cy="352" r="13" fill="#d9453b" />
-        <path d="M250 339v-5" stroke="#5f8f5a" strokeWidth="3" strokeLinecap="round" />
-        <path d="M300 360l60 -16 6 8-62 12z" fill="#dfe3e7" stroke="#9aa3ab" strokeWidth="2" />
-      </g>
-
-      {/* Sink, tap and the utensil jar */}
-      <g className={spot("kitchen-tools")}>
-        <rect x="490" y="378" width="200" height="8" rx="4" fill="#bfaaa0" />
-        <path d="M590 380v-60a26 26 0 0 1 52 0v8" fill="none" stroke="url(#steel)" strokeWidth="10" strokeLinecap="round" />
-        <path d="M590 380v-60a26 26 0 0 1 52 0v8" fill="none" stroke="#9aa3ab" strokeWidth="2" opacity="0.6" />
-        <circle className="drip" cx="642" cy="340" r="4" fill="#8fc3e0" />
-        <rect x="712" y="318" width="44" height="62" rx="8" fill="#ffffff" stroke="#e3d3c7" strokeWidth="3" />
-        <path d="M722 318l-10 -48M734 318v-58M746 318l12 -44" stroke="#a96c42" strokeWidth="5" strokeLinecap="round" />
-        <ellipse cx="712" cy="262" rx="9" ry="14" fill="#d9a16f" />
-        <path d="M734 260c-10 -10 -10 -26 0 -32 10 6 10 22 0 32" fill="none" stroke="#9aa3ab" strokeWidth="3" />
-        <rect x="750" y="262" width="18" height="16" rx="3" fill="#2a1a17" />
-      </g>
-
-      {/* Blender */}
-      <g className={spot("electrical-appliances")}>
-        <g className="blender">
-          <rect x="818" y="344" width="60" height="36" rx="8" fill="#0f2629" />
-          <circle cx="848" cy="362" r="6" fill="#f6c3a5" />
-          <path d="M824 344l-6 -74h72l-6 74z" fill="#eef5f8" stroke="#9fb6c2" strokeWidth="3" />
-          <path className="smoothie" d="M823 336l-4 -40h70l-4 40z" fill="#f39a5f" />
-          <path d="M830 334l-4 -56" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
-          <rect x="814" y="260" width="80" height="12" rx="5" fill="#0f2629" />
-        </g>
-      </g>
-
-      {/* Stove: cooktop, pot, pan, flames, steam */}
-      <g className={spot("pots-pans")}>
-        <g className="steam-group" fill="none" stroke="#d6ccc4" strokeWidth="4" strokeLinecap="round">
-          <path className="steam-line" d="M960 300c-10 -14 10 -22 0 -36s10 -22 0 -36" pathLength={1} />
-          <path className="steam-line" d="M990 296c-10 -14 10 -22 0 -36s10 -22 0 -36" pathLength={1} />
-          <path className="steam-line" d="M1020 300c-10 -14 10 -22 0 -36s10 -22 0 -36" pathLength={1} />
-        </g>
-        <g className="flames">
-          {[950, 975, 1000, 1025, 1075, 1100].map((x, index) => (
-            <path key={x} className="flame" style={{ ["--f" as string]: index }} d={`M${x} 384c-6 -6 -4 -14 0 -18 4 4 6 12 0 18z`} fill="#f08a3c" />
-          ))}
-        </g>
-        <rect x="934" y="306" width="110" height="72" rx="8" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
-        <rect x="950" y="318" width="8" height="50" rx="4" fill="#ffffff" opacity="0.8" />
-        <rect x="926" y="300" width="126" height="10" rx="5" fill="#16353a" />
-        <rect x="981" y="290" width="16" height="10" rx="4" fill="#0f2629" />
-        <path d="M934 322h-14M1044 322h14" stroke="#0f2629" strokeWidth="7" strokeLinecap="round" />
-        <path d="M1060 366h70l-6 14h-58z" fill="#2a2a2e" />
-        <path d="M1130 370l50 -10" stroke="#0f2629" strokeWidth="8" strokeLinecap="round" />
-      </g>
-
-      {/* Oven */}
-      <g className={spot("baking")}>
-        <rect x="900" y="402" width="250" height="188" rx="6" fill="#efebe7" stroke="#d6ccc4" strokeWidth="3" />
-        {[940, 980, 1020, 1060, 1100].map((cx) => (
-          <circle key={cx} cx={cx} cy="424" r="8" fill="#0f2629" />
-        ))}
-        <rect x="922" y="444" width="206" height="10" rx="5" fill="#bfaaa0" />
-        <rect className="oven-window" x="930" y="466" width="190" height="104" rx="12" fill="url(#ovenGlow)" />
-        <path d="M968 548h114" stroke="#c9ced3" strokeWidth="5" strokeLinecap="round" />
-        <path d="M944 478l40 0l-26 80h-14z" fill="#ffffff" opacity="0.12" />
-        <path className="bread" d="M990 546c0 -26 70 -26 70 0z" fill="#d9a16f" stroke="#a96c42" strokeWidth="3" />
-        <path d="M1008 532l8 -6M1024 530l8 -6M1040 532l8 -6" stroke="#a96c42" strokeWidth="3" strokeLinecap="round" />
-      </g>
-
-      {/* Foreground prep table with restaurant gear */}
-      <g className="layer-front">
-        <g className={spot("restaurant-supplies")}>
-          <rect x="40" y="586" width="320" height="10" rx="4" fill="#a96c42" />
-          <path d="M60 484v146M340 484v146" stroke="#a96c42" strokeWidth="12" strokeLinecap="round" />
-          <rect x="28" y="470" width="344" height="16" rx="5" fill="url(#wood)" stroke="#a96c42" strokeWidth="3" />
-          <ellipse cx="200" cy="632" rx="190" ry="7" fill="#0f2629" opacity="0.1" />
-          <rect x="74" y="388" width="116" height="82" rx="8" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
-          <rect x="88" y="400" width="8" height="60" rx="4" fill="#ffffff" opacity="0.8" />
-          <rect x="66" y="382" width="132" height="10" rx="5" fill="#9aa3ab" />
-          <path d="M74 408h-12M190 408h12" stroke="#5a6068" strokeWidth="7" strokeLinecap="round" />
-          <path d="M214 470v-14h140v14z" fill="#c9ced3" stroke="#8f989f" strokeWidth="3" />
-          <path d="M222 456c0 -40 124 -40 124 0z" fill="url(#steel)" stroke="#8f989f" strokeWidth="3" />
-          <circle cx="284" cy="418" r="6" fill="#0f2629" />
-          {[548, 560, 572].map((y) => (
-            <rect key={y} x="88" y={y} width="224" height="10" rx="3" fill="#dfe3e7" stroke="#9aa3ab" strokeWidth="2" />
-          ))}
-        </g>
-      </g>
-    </svg>
   );
 }
