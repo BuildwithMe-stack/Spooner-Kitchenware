@@ -1,64 +1,39 @@
-import { BookOpen, MapPin, MessageCircle, ShieldCheck, Truck } from "lucide-react";
+import { BookOpen, MessageCircle } from "lucide-react";
+import Image from "next/image";
 import { HomeCatalogue } from "@/components/HomeCatalogue";
 import { KitchenExplorer } from "@/components/KitchenExplorer";
-import { CategoryIcon } from "@/components/KitchenIcons";
-import { locationName, phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
-
-const promises = [
-  { icon: Truck, title: "Same-day dispatch", text: "Order by 2 PM in Nairobi" },
-  { icon: MessageCircle, title: "Order on WhatsApp", text: phoneNumber },
-  { icon: MapPin, title: "Pick up in store", text: locationName },
-  { icon: ShieldCheck, title: "Easy payment", text: "M-Pesa, card or cash" }
-];
-
-const marquee = [
-  { word: "Cook", icon: "pots-pans" },
-  { word: "Slice", icon: "knives" },
-  { word: "Serve", icon: "plates" },
-  { word: "Pour", icon: "cups-mugs" },
-  { word: "Bake", icon: "baking" },
-  { word: "Store", icon: "storage" }
-];
+import { phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
 
 export default function HomePage() {
   return (
     <>
-      <KitchenExplorer />
-
-      <section className="promise-strip reveal" aria-label="Why shop with Spooner">
-        {promises.map((item, index) => {
-          const Icon = item.icon;
-          return (
-            <div key={item.title} style={{ ["--i" as string]: index }}>
-              <Icon aria-hidden="true" size={20} />
-              <span>
-                <strong>{item.title}</strong>
-                <small>{item.text}</small>
-              </span>
-            </div>
-          );
-        })}
+      <section className="feature-hero" aria-labelledby="feature-hero-title">
+        <Image
+          alt="Shelves of stainless cookware, plates and kitchen tools"
+          className="feature-hero-image"
+          src="/images/hero-kitchenware.png"
+          fill
+          priority
+          sizes="100vw"
+        />
+        <h1 id="feature-hero-title">every kitchen starts here</h1>
       </section>
 
-      <div className="word-marquee" aria-hidden="true">
-        {[0, 1].map((copy) => (
-          <div key={copy}>
-            {marquee.map((item) => (
-              <span key={item.word}>
-                <CategoryIcon slug={item.icon} size={34} />
-                {item.word}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
+      <p className="feature-intro">
+        Cookware, cutlery, tableware, appliances and restaurant supplies,
+        <br />
+        with same-day dispatch in Nairobi.
+      </p>
 
       <HomeCatalogue />
 
-      <section className="order-band reveal" aria-labelledby="order-band-title">
+      <section className="explore-section" aria-label="Shop the kitchen">
+        <KitchenExplorer />
+      </section>
+
+      <section className="order-band" aria-labelledby="order-band-title">
         <div>
-          <span className="eyebrow">Prefer to chat?</span>
-          <h2 id="order-band-title">Send us your list on WhatsApp.</h2>
+          <h2 id="order-band-title">Prefer to order on WhatsApp?</h2>
           <p>Send photos of what you need, or ask for bulk prices.</p>
         </div>
         <div className="hero-actions">

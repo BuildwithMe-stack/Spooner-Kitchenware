@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import "./globals.css";
+import "./storefront-theme.css";
 
 export const metadata: Metadata = {
   title: "Spooner Kitchenware | Kamukunji Kitchenware Store",

@@ -83,79 +83,63 @@ export function ShopProductGrid() {
   }, [availability, brand, category, price, query, rating, sort]);
 
   return (
-    <div className="shop-layout">
-      <aside className="filter-panel" aria-label="Shop filters">
-        <div className="filter-title">
-          <SlidersHorizontal aria-hidden="true" size={18} />
-          <h2>Filters</h2>
-        </div>
-        <label>
-          Category
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="all">All categories</option>
-            {categories.map((item) => (
-              <option value={item.slug} key={item.slug}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Brand
-          <select value={brand} onChange={(event) => setBrand(event.target.value)}>
-            <option value="all">All brands</option>
-            {brands.map((item) => (
-              <option value={item} key={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Price
-          <select value={price} onChange={(event) => setPrice(event.target.value)}>
-            <option value="all">Any price</option>
-            <option value="0-3500">Under KSh 3,500</option>
-            <option value="3500-6500">KSh 3,500 to 6,500</option>
-            <option value="6500-15000">KSh 6,500 and above</option>
-          </select>
-        </label>
-        <label>
-          Availability
-          <select
-            value={availability}
-            onChange={(event) => setAvailability(event.target.value)}
+    <section className="shop-results" aria-label="Products">
+      <div className="filter-bar">
+        <div className="filter-bar-controls">
+          <span className="filter-label">
+            <SlidersHorizontal aria-hidden="true" size={15} />
+            Filters
+          </span>
+          <label className="filter-select">
+            <span className="sr-only">Category</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <option value="all">Category</option>
+              {categories.map((item) => (
+                <option value={item.slug} key={item.slug}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="filter-select">
+            <span className="sr-only">Brand</span>
+            <select value={brand} onChange={(event) => setBrand(event.target.value)}>
+              <option value="all">Brand</option>
+              {brands.map((item) => (
+                <option value={item} key={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="filter-select">
+            <span className="sr-only">Price</span>
+            <select value={price} onChange={(event) => setPrice(event.target.value)}>
+              <option value="all">Price</option>
+              <option value="0-3500">Under KSh 3,500</option>
+              <option value="3500-6500">KSh 3,500 to 6,500</option>
+              <option value="6500-15000">KSh 6,500 and above</option>
+            </select>
+          </label>
+          <label className="filter-select">
+            <span className="sr-only">Rating</span>
+            <select value={rating} onChange={(event) => setRating(event.target.value)}>
+              <option value="all">Rating</option>
+              <option value="4">4 stars and up</option>
+              <option value="4.5">4.5 stars and up</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            aria-pressed={availability === "in-stock"}
+            onClick={() => setAvailability((value) => (value === "in-stock" ? "all" : "in-stock"))}
           >
-            <option value="all">All stock</option>
-            <option value="in-stock">In stock</option>
-          </select>
-        </label>
-        <label>
-          Rating
-          <select value={rating} onChange={(event) => setRating(event.target.value)}>
-            <option value="all">Any rating</option>
-            <option value="4">4 stars and up</option>
-            <option value="4.5">4.5 stars and up</option>
-          </select>
-        </label>
-      </aside>
-
-      <section className="shop-results" aria-label="Products">
-        <div className="category-pills" role="group" aria-label="Filter by category">
-          {[{ slug: "all", name: "All" }, ...categories].map((item) => (
-            <button
-              key={item.slug}
-              type="button"
-              aria-pressed={category === item.slug}
-              onClick={() => setCategory(item.slug)}
-            >
-              {item.name}
-            </button>
-          ))}
+            In stock
+          </button>
         </div>
-        <div className="results-toolbar">
+        <div className="filter-bar-meta">
           <span>
-            <strong>{filteredProducts.length} products</strong>
+            {filteredProducts.length} items
             {query ? (
               <>
                 {" "}
@@ -166,22 +150,25 @@ export function ShopProductGrid() {
               </>
             ) : null}
           </span>
-          <label>
-            Sort
+          <label className="sort-select">
+            <span className="sr-only">Sort by</span>
             <select value={sort} onChange={(event) => setSort(event.target.value)}>
-              <option value="popular">Popular</option>
+              <option value="popular">Most popular</option>
               <option value="newest">Newest</option>
-              <option value="lowest">Lowest Price</option>
-              <option value="highest">Highest Price</option>
+              <option value="lowest">Price: low to high</option>
+              <option value="highest">Price: high to low</option>
             </select>
           </label>
         </div>
-        <div className="product-grid">
-          {filteredProducts.map((product) => (
-            <ProductCard product={product} key={product.id} />
-          ))}
-        </div>
-      </section>
-    </div>
+      </div>
+      <div className="product-grid">
+        {filteredProducts.map((product) => (
+          <ProductCard product={product} key={product.id} />
+        ))}
+      </div>
+      {filteredProducts.length === 0 ? (
+        <p className="empty-results">Nothing matches those filters yet. Try clearing one.</p>
+      ) : null}
+    </section>
   );
 }

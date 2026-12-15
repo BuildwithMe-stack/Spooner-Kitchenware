@@ -12,16 +12,22 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCommerce } from "@/lib/commerce";
-import { locationName, phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
+import {
+  categories,
+  locationName,
+  phoneNumber,
+  whatsAppCatalogueUrl,
+  whatsAppUrl
+} from "@/lib/data";
 import { Logo } from "./Logo";
 import { SearchBox } from "./SearchBox";
 
 const navItems = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
-  { href: "/cart", label: "Cart" },
+  { href: "/shop", label: "Shop all" },
+  { href: "/shop?sort=newest", label: "New arrivals" },
+  { href: "/shop?sort=popular", label: "Best sellers" },
   { href: "/wishlist", label: "Wishlist" },
-  { href: "/account", label: "Account" },
   { href: "/contact", label: "Contact" }
 ];
 
@@ -33,92 +39,90 @@ const tabItems = [
   { href: "/account", label: "Account", icon: UserRound }
 ];
 
-const announcements = [
-  "Same-day dispatch in Nairobi · order by 2 PM",
-  "Browse the full range in our WhatsApp catalogue",
-  "Pick up at Kamukunji Trade Center",
-  "Pay with M-Pesa, card or cash on delivery"
+const offers = [
+  { title: "Same-day dispatch", text: "Nairobi orders placed by 2 PM", href: "/shop" },
+  { title: "Order on WhatsApp", text: "Browse the full catalogue", href: whatsAppCatalogueUrl },
+  { title: "Pick up in store", text: locationName, href: "/contact" },
+  { title: "Easy payment", text: "M-Pesa, card or cash on delivery", href: "/checkout" }
 ];
 
 function isActive(pathname: string, href: string) {
+  if (href.includes("?")) return false;
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
-  const { cartCount } = useCommerce();
+  const { cartCount, wishlistCount } = useCommerce();
 
   return (
     <>
       <header className="site-header">
-        <div className="announce-bar">
-          <p className="announce-static">Same-day dispatch in Nairobi · order by 2 PM</p>
-          {/* Ticker for motion-friendly browsers; duplicated once for a seamless loop. */}
-          <div className="announce-ticker" aria-hidden="true">
-            {[0, 1].map((copy) => (
-              <span key={copy}>
-                {announcements.map((text) => (
-                  <span key={text}>{text}</span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="member-bar">
+        <div className="utility-bar">
           <p>
             <a href={whatsAppCatalogueUrl}>WhatsApp catalogue</a>
             <a href={whatsAppUrl}>Chat {phoneNumber}</a>
           </p>
-          <span className="member-bar-place">
-            <MapPin aria-hidden="true" size={14} />
+          <span>
+            <MapPin aria-hidden="true" size={13} />
             {locationName}, Nairobi
           </span>
         </div>
 
-        <div className="header-main">
-          <Logo compact />
+        <div className="masthead">
           <SearchBox />
-          <div className="header-place">
-            <span className="header-place-icon" aria-hidden="true">
-              <MapPin size={16} />
-            </span>
-            <span>
-              <strong>{locationName}</strong>
-              <small>Nairobi delivery</small>
-            </span>
-          </div>
-          <div className="header-actions">
-            <Link className="signin-link" href="/login">
-              <span className="signin-dot" aria-hidden="true">
-                <UserRound size={16} />
-              </span>
-              <span>Sign in</span>
+          <Logo compact />
+          <div className="masthead-actions">
+            <Link className="masthead-signin" href="/login">
+              <span>Orders &amp; Sign in</span>
+              <UserRound aria-hidden="true" size={20} />
             </Link>
-            <Link className="bag-button" href="/cart" aria-label={`Cart, ${cartCount} items`}>
-              <span>Cart</span>
-              <span className="bag-count" key={cartCount}>
-                {cartCount}
-              </span>
+            <Link className="masthead-icon is-place" href="/contact" aria-label="Store location">
+              <MapPin aria-hidden="true" size={20} />
+            </Link>
+            <Link
+              className="masthead-icon"
+              href="/wishlist"
+              aria-label={`Wishlist, ${wishlistCount} items`}
+            >
+              <Heart aria-hidden="true" size={20} fill="currentColor" />
+              <span>{wishlistCount}</span>
+            </Link>
+            <Link className="masthead-icon" href="/cart" aria-label={`Cart, ${cartCount} items`}>
+              <ShoppingCart aria-hidden="true" size={20} />
+              <span key={cartCount}>{cartCount}</span>
             </Link>
           </div>
         </div>
 
-        <nav className="site-nav" aria-label="Main navigation">
-          <div className="site-nav-links">
-            {navItems.map((item) => (
-              <Link
-                href={item.href}
-                key={item.href}
-                aria-current={isActive(pathname, item.href) ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-          <Link className="site-nav-deals" href="/shop?sort=popular">
-            Best sellers
-          </Link>
+        <nav className="text-nav" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <Link
+              href={item.href}
+              key={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
+
+        <nav className="department-bar" aria-label="Shop by department">
+          {categories.map((item) => (
+            <Link href={`/shop?category=${item.slug}`} key={item.slug}>
+              {item.name}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="offer-strip" aria-label="Store services">
+          {offers.map((offer) => (
+            <a href={offer.href} key={offer.title}>
+              <strong>{offer.title}</strong>
+              <span>{offer.text} ›</span>
+            </a>
+          ))}
+        </div>
       </header>
 
       <nav className="tab-bar" aria-label="Quick navigation">
@@ -146,4 +150,3 @@ export function SiteHeader() {
     </>
   );
 }
-
