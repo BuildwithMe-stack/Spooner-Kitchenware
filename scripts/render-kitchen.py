@@ -1,9 +1,9 @@
 # Renders the homepage kitchen (public/images/kitchen-render.webp) with Blender's Python module.
 # Uses free CC0 models, textures and an HDRI from Poly Haven (polyhaven.com):
 #   python scripts/fetch-polyhaven-assets.py        (downloads into $PH_DIR, default /tmp/ph)
-# pip install bpy  (Python 3.13), then: python scripts/render-kitchen.py -- 1800 960 160
+# pip install bpy  (Python 3.13), then: python scripts/render-kitchen.py -- 1800 960 192
 # Writes /tmp/render/kitchen_<width>.png and /tmp/render/pins.json (tap-spot positions in percent).
-# Convert the PNG to webp and copy the pin numbers into src/components/KitchenExplorer.tsx.
+# Then `python scripts/finish-render.py` adds a light photo finish and writes the webp; copy pin numbers into src/components/KitchenExplorer.tsx.
 import os; os.makedirs('/tmp/render', exist_ok=True)
 import bpy, math, sys, json
 from mathutils import Vector
@@ -115,8 +115,27 @@ def tiles(name):
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (math.radians(90), 0, 0)
     nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], t.inputs['Vector'])
     nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
-    bn = nt.nodes.new('ShaderNodeBump'); bn.inputs['Strength'].default_value = 0.4; bn.invert = True
-    nt.links.new(t.outputs['Fac'], bn.inputs['Height']); nt.links.new(bn.outputs['Normal'], b.inputs['Normal'])
+    t.inputs['Bias'].default_value = 0.0
+    wav = nt.nodes.new('ShaderNodeTexNoise'); wav.inputs['Scale'].default_value = 30; wav.inputs['Detail'].default_value = 2
+    nt.links.new(mp.outputs['Vector'], wav.inputs['Vector'])
+    hm = nt.nodes.new('ShaderNodeMath'); hm.operation = 'MULTIPLY_ADD'; hm.inputs[1].default_value = 0.08
+    nt.links.new(wav.outputs['Fac'], hm.inputs[0]); nt.links.new(t.outputs['Fac'], hm.inputs[2])
+    bn = nt.nodes.new('ShaderNodeBump'); bn.inputs['Strength'].default_value = 0.35; bn.invert = True
+    nt.links.new(hm.outputs[0], bn.inputs['Height']); nt.links.new(bn.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+def micro(m, bump=0.02, scale=180.0, rlo=None, rhi=None):
+    """Real surfaces are never perfect: add fine bump and patchy roughness to a material."""
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']; r0 = b.inputs['Roughness'].default_value
+    n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = 8
+    n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 6; n2.inputs['Detail'].default_value = 3
+    if not b.inputs['Roughness'].is_linked:
+        mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = rlo if rlo is not None else r0 * 0.7
+        mr.inputs['To Max'].default_value = rhi if rhi is not None else min(1.0, r0 * 1.5 + 0.05)
+        nt.links.new(n2.outputs['Fac'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], b.inputs['Roughness'])
+    if bump and not b.inputs['Normal'].is_linked:
+        bn = nt.nodes.new('ShaderNodeBump'); bn.inputs['Strength'].default_value = bump; bn.inputs['Distance'].default_value = 0.001
+        nt.links.new(n.outputs['Fac'], bn.inputs['Height']); nt.links.new(bn.outputs['Normal'], b.inputs['Normal'])
     return m
 
 def put(o, m, bevel=0.0, smooth=False):
@@ -160,10 +179,10 @@ def tube(points, r, m):
 TEAL = '#16353a'; ORANGE = '#e8662c'
 wall = pbr('wall', 'white_plaster_02', 1.0, target='#efe3d3', mean='#8e877a', keep=0.45, nstr=0.6)
 tile = tiles('tile')
-teal = mat('teal', TEAL, rough=0.35, coat=0.3)
+teal = micro(mat('teal', TEAL, rough=0.42, coat=0.15), bump=0.015, scale=260)
 teal_dark = mat('teal_dark', '#0f2629', rough=0.5)
 brass = mat('brass', '#c98a4b', rough=0.25, metal=1.0)
-steel = mat('steel', '#d9dde0', rough=0.18, metal=1.0)
+steel = micro(mat('steel', '#d9dde0', rough=0.18, metal=1.0), bump=0.004, scale=400)
 brushed = mat('brushed', '#c8cdd1', rough=0.3, metal=1.0)
 brushed.node_tree.nodes['Principled BSDF'].inputs['Anisotropic'].default_value = 0.7
 chrome = mat('chrome', '#eef1f3', rough=0.05, metal=1.0)
@@ -172,14 +191,14 @@ blackglass = mat('blackglass', '#0b0b0c', rough=0.05, coat=1.0)
 stone = pbr('stone', 'marble_01', 1.5, target='#e9e5df', mean='#b19d7a', keep=1.0, rough_mul=0.35, coat=0.4, nstr=0.3)
 oak = pbr('oak', 'oak_veneer_01', 1.83, rough_mul=0.9)
 oak2 = pbr('oak2', 'fine_grained_wood', 0.6, target='#a8784c', mean='#423021', keep=1.0)
-floor = pbr('floor', 'herringbone_parquet', 3.4, rough_mul=0.75, coat=0.15)
-ceramic = mat('ceramic', '#fbfaf7', rough=0.12, coat=0.5)
-ceramic_or = mat('ceramic_or', ORANGE, rough=0.15, coat=0.5)
-ceramic_teal = mat('ceramic_teal', TEAL, rough=0.15, coat=0.5)
+floor = pbr('floor', 'herringbone_parquet', 3.4, rough_mul=1.0, coat=0.04)
+ceramic = micro(mat('ceramic', '#f7f4ee', rough=0.12, coat=0.5), bump=0.005)
+ceramic_or = micro(mat('ceramic_or', ORANGE, rough=0.15, coat=0.5), bump=0.005)
+ceramic_teal = micro(mat('ceramic_teal', TEAL, rough=0.15, coat=0.5), bump=0.005)
 glass = mat('glass', '#ffffff', rough=0.02, trans=1.0, ior=1.45)
 leaf = mat('leaf', '#4f7d3f', rough=0.6)
 mango = mat('mango', '#f39a3a', rough=0.4)
-frame_white = mat('frame', '#f7f5f2', rough=0.4)
+frame_white = micro(mat('frame', '#f3f0ea', rough=0.4), bump=0.01)
 flame = mat('flame', '#3c7dff', emit='#3c7dff', estr=12)
 ovenglow = mat('ovenglow', '#1a120c', rough=0.6, emit='#ff9a4a', estr=0.9)
 ovenglass = mat('ovenglass', '#9a8f86', rough=0.03, trans=1.0, ior=1.5)
@@ -193,6 +212,8 @@ box(-6, wx0, 0, 0.12, 0, 4, wall, 0); box(wx1, 6, 0, 0.12, 0, 4, wall, 0)
 box(wx0, wx1, 0, 0.12, 0, wz0, wall, 0); box(wx0, wx1, 0, 0.12, wz1, 4, wall, 0)
 box(-6, 6, -0.012, 0, 0.945, Z(290), tile, 0)
 box(-6, 6, -9, 0.3, 3.2, 3.3, wall, 0)  # ceiling
+# side walls; the open front stands in for a big window behind the camera that lets in low afternoon sun
+box(-6.1, -6, -9, 0.3, 0, 3.3, wall, 0); box(6, 6.1, -9, 0.3, 0, 3.3, wall, 0)
 # window frame + mullions + sill + outside sky
 t = 0.05
 box(wx0 - 0.04, wx1 + 0.04, -0.03, 0.1, wz0 - 0.02, wz0 + t, frame_white, 0); box(wx0 - 0.04, wx1 + 0.04, -0.03, 0.1, wz1 - t, wz1 + 0.04, frame_white, 0)
@@ -212,9 +233,9 @@ pts = {}
 plate_z = Z(132)
 for i, cx in enumerate((90, 158, 226)):
     cyl(X(cx), -0.12, plate_z + 0.155, 0.15, 0.022, ceramic, rot=(math.radians(-78), 0, 0))
-    torus(X(cx), -0.135, plate_z + 0.155 + 0.004, 0.105, 0.004, ceramic_or, rot=(math.radians(-78), 0, 0))
 for k in range(4):
     cyl(X(335), -0.13, plate_z + k * 0.035, 0.13 - k * 0.004, 0.03, ceramic, r2=0.09)
+asset('carved_wooden_plate', (X(280), -0.1, plate_z + 0.005), rot=(math.radians(-75), 0, 0), scale=0.9)
 pts['plates'] = (X(158), -0.13, plate_z + 0.16)
 
 jar_z = Z(258)
@@ -375,7 +396,7 @@ for lx_, ly_ in ((X(300), -1.25), (X(600), -0.45)):
 # ---------- lights ----------
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True
 _wn = world.node_tree; _bg = _wn.nodes['Background']; _out = _wn.nodes['World Output']
-_bg.inputs['Color'].default_value = hexc('#f3e6d8'); _bg.inputs['Strength'].default_value = 0.18
+_bg.inputs['Color'].default_value = hexc('#f3e6d8'); _bg.inputs['Strength'].default_value = 0.25
 _env = _wn.nodes.new('ShaderNodeTexEnvironment'); _env.image = bpy.data.images.load(PH + '/hdri/garden_nook.hdr')
 _tc = _wn.nodes.new('ShaderNodeTexCoord'); _mp = _wn.nodes.new('ShaderNodeMapping'); _mp.inputs['Rotation'].default_value = (0, 0, math.radians(float(os.environ.get('HDRI_ROT', '0'))))
 _wn.links.new(_tc.outputs['Generated'], _mp.inputs['Vector']); _wn.links.new(_mp.outputs['Vector'], _env.inputs['Vector'])
@@ -385,10 +406,10 @@ _or = _wn.nodes.new('ShaderNodeMath'); _or.operation = 'MAXIMUM'
 _wn.links.new(_lp.outputs['Is Camera Ray'], _or.inputs[0]); _wn.links.new(_lp.outputs['Is Glossy Ray'], _or.inputs[1])
 _wn.links.new(_or.outputs[0], _mxw.inputs['Fac']); _wn.links.new(_bg.outputs[0], _mxw.inputs[1]); _wn.links.new(_bg2.outputs[0], _mxw.inputs[2])
 _wn.links.new(_mxw.outputs[0], _out.inputs['Surface'])
-bpy.ops.object.light_add(type='SUN', location=(0, 3, 4), rotation=(math.radians(-38), 0, math.radians(-22)))
-sun = bpy.context.object; sun.data.energy = 5.5; sun.data.color = (1, 0.88, 0.72); sun.data.angle = math.radians(3)
-bpy.ops.object.light_add(type='AREA', location=(0, -1.8, 3.1)); a = bpy.context.object; a.data.shape = 'RECTANGLE'; a.data.size = 4; a.data.size_y = 1.5; a.data.energy = 260; a.data.color = (1, 0.95, 0.88)
-bpy.ops.object.light_add(type='AREA', location=(0, -6, 1.6), rotation=(math.radians(90), 0, 0)); f = bpy.context.object; f.data.size = 6; f.data.energy = 75; f.data.color = (1, 0.97, 0.94)
+bpy.ops.object.light_add(type='SUN', location=(0, 3, 4), )
+sun = bpy.context.object; sun.rotation_euler = Vector(tuple(float(v) for v in os.environ.get('SUNDIR', '0.45,0.85,-0.28').split(','))).to_track_quat('-Z', 'Y').to_euler(); sun.data.energy = float(os.environ.get('SUN', '16')); sun.data.color = (1, 0.86, 0.68); sun.data.angle = math.radians(1.2)
+bpy.ops.object.light_add(type='AREA', location=(0, -1.8, 3.1)); a = bpy.context.object; a.data.shape = 'RECTANGLE'; a.data.size = 4; a.data.size_y = 1.5; a.data.energy = float(os.environ.get('TOP', '110')); a.data.color = (1, 0.95, 0.88)
+bpy.ops.object.light_add(type='AREA', location=(0, -6, 1.6), rotation=(math.radians(90), 0, 0)); f = bpy.context.object; f.data.size = 6; f.data.energy = float(os.environ.get('FILL', '30')); f.data.color = (1, 0.97, 0.94)
 # under-shelf strip lights
 for y in (132, 258):
     bpy.ops.object.light_add(type='AREA', location=(X(225), -0.15, Z(y) - 0.05)); u = bpy.context.object; u.data.shape = 'RECTANGLE'; u.data.size = 1.6; u.data.size_y = 0.05; u.data.energy = 18; u.data.color = (1, 0.8, 0.6)
@@ -396,7 +417,7 @@ for y in (132, 258):
 # ---------- camera ----------
 bpy.ops.object.camera_add(location=(-0.95, -6.0, Z(320) + 0.12), rotation=(math.radians(88), 0, math.radians(-8.5)))
 cam = bpy.context.object; sc.camera = cam; cam.data.lens = 37; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36
-cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 5.9; cam.data.dof.aperture_fstop = 4.0
+cam.data.dof.use_dof = True; cam.data.dof.focus_distance = 5.9; cam.data.dof.aperture_fstop = 2.8
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES
 sc.cycles.use_denoising = True
@@ -407,7 +428,7 @@ sc.render.resolution_x = W; sc.render.resolution_y = H; sc.render.resolution_per
 try: sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception: pass
 sc.render.image_settings.file_format = 'PNG'
-sc.view_settings.exposure = -0.45
+sc.view_settings.exposure = float(os.environ.get('EXPO', '-0.5'))
 sc.render.filepath = '/tmp/render/kitchen_%d.png' % W
 bpy.context.view_layer.update()
 out = {}
