@@ -1,81 +1,88 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { categories, products } from "@/lib/data";
-import { CategoryIcon } from "./KitchenIcons";
 import { ProductCard } from "./ProductCard";
 
-/** The whole range on the homepage: category pills over one product grid. */
+const sorters: Record<string, (a: (typeof products)[number], b: (typeof products)[number]) => number> = {
+  relevant: () => 0,
+  popular: (a, b) => b.reviewCount - a.reviewCount,
+  lowest: (a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price),
+  highest: (a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price)
+};
+
+/** The whole range on the homepage: a filter bar over one product grid. */
 export function HomeCatalogue() {
   const [category, setCategory] = useState("all");
-  const [hideOut, setHideOut] = useState(false);
+  const [inStock, setInStock] = useState(false);
+  const [onSale, setOnSale] = useState(false);
+  const [sort, setSort] = useState("relevant");
 
   const visible = useMemo(() => {
     const name = categories.find((item) => item.slug === category)?.name;
-    return products.filter(
-      (product) => (category === "all" || product.category === name) && (!hideOut || product.stock > 0)
-    );
-  }, [category, hideOut]);
+    return products
+      .filter(
+        (product) =>
+          (category === "all" || product.category === name) &&
+          (!inStock || product.stock > 0) &&
+          (!onSale || Boolean(product.salePrice))
+      )
+      .sort(sorters[sort]);
+  }, [category, inStock, onSale, sort]);
 
-  const counts = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const product of products) map.set(product.category, (map.get(product.category) ?? 0) + 1);
-    return map;
-  }, []);
-
-  const pills = [
-    { slug: "all", name: "All", count: products.length },
-    ...categories
-      .map((item) => ({ slug: item.slug, name: item.name, count: counts.get(item.name) ?? 0 }))
-      .filter((item) => item.count > 0)
-  ];
+  const usedCategories = categories.filter((item) =>
+    products.some((product) => product.category === item.name)
+  );
 
   return (
-    <section className="section catalogue-section" id="catalogue" aria-labelledby="catalogue-title">
-      <div className="section-heading reveal">
-        <div>
-          <span className="eyebrow">The full range</span>
-          <h2 id="catalogue-title">Shop by kitchen need</h2>
-          <p>Pick a category, then add to cart or order on WhatsApp.</p>
+    <section className="section catalogue-section" id="catalogue" aria-label="All products">
+      <div className="filter-bar">
+        <div className="filter-bar-controls">
+          <span className="filter-label">
+            <SlidersHorizontal aria-hidden="true" size={15} />
+            Filters
+          </span>
+          <button type="button" aria-pressed={inStock} onClick={() => setInStock((value) => !value)}>
+            In stock
+          </button>
+          <button type="button" aria-pressed={onSale} onClick={() => setOnSale((value) => !value)}>
+            On sale
+          </button>
+          <label className="filter-select">
+            <span className="sr-only">Category</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <option value="all">Category</option>
+              {usedCategories.map((item) => (
+                <option value={item.slug} key={item.slug}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="filter-bar-meta">
+          <span>{visible.length} items</span>
+          <label className="sort-select">
+            <span className="sr-only">Sort by</span>
+            <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <option value="relevant">Most relevant</option>
+              <option value="popular">Most popular</option>
+              <option value="lowest">Price: low to high</option>
+              <option value="highest">Price: high to low</option>
+            </select>
+          </label>
         </div>
       </div>
 
-      <div className="category-pills" role="group" aria-label="Filter by category">
-        {pills.map((item) => (
-          <button
-            key={item.slug}
-            type="button"
-            aria-pressed={category === item.slug}
-            onClick={() => setCategory(item.slug)}
-          >
-            <CategoryIcon slug={item.slug} size={18} />
-            {item.name}
-          </button>
+      <div className="product-grid catalogue-grid">
+        {visible.map((product) => (
+          <ProductCard product={product} key={product.id} />
         ))}
       </div>
-
-      <div className="catalogue-toolbar">
-        <span>
-          <strong>{visible.length} products</strong>
-        </span>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={hideOut}
-            onChange={(event) => setHideOut(event.target.checked)}
-          />
-          <span>Hide out of stock</span>
-        </label>
-      </div>
-
-      {/* Re-keyed on filter change so the cards replay their entrance. */}
-      <div className="product-grid catalogue-grid" key={`${category}-${hideOut}`}>
-        {visible.map((product, index) => (
-          <div className="card-enter" style={{ ["--i" as string]: index }} key={product.id}>
-            <ProductCard product={product} />
-          </div>
-        ))}
-      </div>
+      {visible.length === 0 ? (
+        <p className="empty-results">Nothing matches those filters yet. Try clearing one.</p>
+      ) : null}
     </section>
   );
 }
