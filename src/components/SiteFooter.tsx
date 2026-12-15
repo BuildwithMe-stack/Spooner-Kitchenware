@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Camera,
   Hash,
   Mail,
@@ -8,7 +9,12 @@ import {
   Share2
 } from "lucide-react";
 import Link from "next/link";
-import { locationName, phoneNumber, whatsAppUrl } from "@/lib/data";
+import {
+  locationName,
+  phoneNumber,
+  whatsAppCatalogueUrl,
+  whatsAppUrl
+} from "@/lib/data";
 import { Logo } from "./Logo";
 
 const links = [
@@ -33,6 +39,10 @@ export function SiteFooter() {
           <a className="footer-contact" href={whatsAppUrl}>
             <MessageCircle aria-hidden="true" size={18} />
             {phoneNumber}
+          </a>
+          <a className="footer-contact" href={whatsAppCatalogueUrl}>
+            <BookOpen aria-hidden="true" size={18} />
+            WhatsApp catalogue
           </a>
           <span className="footer-contact">
             <MapPin aria-hidden="true" size={18} />
@@ -64,7 +74,7 @@ export function SiteFooter() {
             </button>
           </form>
           <div className="social-links" aria-label="Social media">
-            <a href="#" aria-label="Instagram">
+            <a href="https://www.instagram.com/spoonerkitchenware/" aria-label="Instagram">
               <Camera aria-hidden="true" size={19} />
             </a>
             <a href="#" aria-label="Facebook">

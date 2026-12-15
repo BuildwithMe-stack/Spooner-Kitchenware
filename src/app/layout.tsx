@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { CommerceProvider } from "@/lib/commerce";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import "./globals.css";
+import "./storefront-theme.css";
 
 export const metadata: Metadata = {
   title: "Spooner Kitchenware | Kamukunji Kitchenware Store",
@@ -21,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main>{children}</main>
           <SiteFooter />
           <WhatsAppButton />
+          <RevealOnScroll />
         </CommerceProvider>
       </body>
     </html>

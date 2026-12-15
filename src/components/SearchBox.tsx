@@ -9,19 +9,28 @@ export function SearchBox() {
   const [query, setQuery] = useState("");
   const suggestions = useMemo(() => getProductSuggestions(query), [query]);
 
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const search = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : "";
+    // Full navigation so the shop page re-reads its filters from the URL.
+    window.location.assign(`/shop${search}`);
+  };
+
   return (
-    <div className="search-shell">
+    <form className="search-shell" role="search" onSubmit={submit}>
       <label className="sr-only" htmlFor="site-search">
         Search products
       </label>
-      <Search aria-hidden="true" size={18} />
       <input
         id="site-search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search cookware, appliances, storage..."
+        placeholder="What can we help you find?"
         type="search"
       />
+      <button className="search-submit" type="submit" aria-label="Search">
+        <Search aria-hidden="true" size={18} />
+      </button>
       {suggestions.length > 0 ? (
         <div className="search-suggestions" role="listbox">
           {suggestions.map((product) => (
@@ -37,6 +46,6 @@ export function SearchBox() {
           ))}
         </div>
       ) : null}
-    </div>
+    </form>
   );
 }

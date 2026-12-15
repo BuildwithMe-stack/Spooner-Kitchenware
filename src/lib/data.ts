@@ -37,6 +37,7 @@ export type Product = {
 
 export const phoneNumber = "0722924746";
 export const whatsAppUrl = `https://wa.me/254722924746`;
+export const whatsAppCatalogueUrl = "https://wa.me/c/254722924746";
 export const locationName = "Kamukunji Trade Center";
 
 export const categories: Category[] = [

@@ -9,35 +9,35 @@ importers:
   .:
     dependencies:
       '@stripe/stripe-js':
-        specifier: latest
+        specifier: ^9.8.0
         version: 9.8.0
       '@supabase/supabase-js':
-        specifier: latest
+        specifier: ^2.109.0
         version: 2.109.0
       lucide-react:
-        specifier: latest
+        specifier: ^1.22.0
         version: 1.22.0(react@19.2.7)
       next:
-        specifier: latest
+        specifier: ^16.2.9
         version: 16.2.9(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       react:
-        specifier: latest
+        specifier: ^19.2.7
         version: 19.2.7
       react-dom:
-        specifier: latest
+        specifier: ^19.2.7
         version: 19.2.7(react@19.2.7)
     devDependencies:
       '@types/node':
-        specifier: latest
+        specifier: ^26.0.1
         version: 26.0.1
       '@types/react':
-        specifier: latest
+        specifier: ^19.2.17
         version: 19.2.17
       '@types/react-dom':
-        specifier: latest
+        specifier: ^19.2.3
         version: 19.2.3(@types/react@19.2.17)
       typescript:
-        specifier: latest
+        specifier: ^6.0.3
         version: 6.0.3
 
 packages:
