@@ -457,6 +457,81 @@ h3 {
   color: var(--muted);
 }
 
+/* ---------- Instagram posts ---------- */
+
+.instagram-section {
+  border-top: 1px solid var(--line);
+  padding: 56px 0 48px;
+}
+
+.instagram-heading {
+  margin: 0 auto 28px;
+  max-width: 560px;
+  text-align: center;
+}
+
+.instagram-heading h2 {
+  color: #111111;
+  font-size: 26px;
+  font-weight: 600;
+  margin: 6px 0 8px;
+}
+
+.instagram-heading p:last-child {
+  color: var(--muted);
+  margin: 0;
+}
+
+.instagram-grid {
+  align-items: start;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Instagram's iframe sets its own min-width and margins; let it fill the column. */
+.instagram-post .instagram-media {
+  margin: 0 !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.instagram-placeholder {
+  align-items: center;
+  aspect-ratio: 1 / 1;
+  background: var(--tile);
+  color: #8a8a8a;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  gap: 10px;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.instagram-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+@media (max-width: 860px) {
+  .instagram-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .instagram-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instagram-placeholder:nth-child(n + 2) {
+    display: none;
+  }
+}
+
 /* ---------- Product tiles ---------- */
 
 .product-grid,

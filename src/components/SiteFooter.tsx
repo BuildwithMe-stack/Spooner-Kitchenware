@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import {
+  instagramProfileUrl,
   locationName,
   phoneNumber,
   whatsAppCatalogueUrl,
@@ -74,7 +75,7 @@ export function SiteFooter() {
             </button>
           </form>
           <div className="social-links" aria-label="Social media">
-            <a href="https://www.instagram.com/spoonerkitchenware/" aria-label="Instagram">
+            <a href={instagramProfileUrl} aria-label="Instagram">
               <Camera aria-hidden="true" size={19} />
             </a>
             <a href="#" aria-label="Facebook">
