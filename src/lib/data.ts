@@ -40,6 +40,23 @@ export const whatsAppUrl = `https://wa.me/254722924746`;
 export const whatsAppCatalogueUrl = "https://wa.me/c/254722924746";
 export const locationName = "Kamukunji Trade Center";
 
+/** Instagram account shown in the "Follow us on Instagram" section and footer. */
+export const instagramHandle = "spoonerkitchenware";
+export const instagramProfileUrl = `https://www.instagram.com/${instagramHandle}/`;
+
+/**
+ * Instagram posts embedded on the homepage, newest first.
+ * Paste each post's link from Instagram (Share > Copy link), for example
+ * "https://www.instagram.com/p/ABC123xyz/" or ".../reel/ABC123xyz/".
+ * While this list is empty, the section shows placeholder tiles that link
+ * to the profile instead.
+ */
+export const instagramPosts: string[] = [
+  "https://www.instagram.com/reel/DgHnf6XIgfB/",
+  "https://www.instagram.com/reel/Df9sTdNIcgc/",
+  "https://www.instagram.com/reel/Df1hI-WI6Jz/"
+];
+
 export const categories: Category[] = [
   {
     name: "Pots & Pans",

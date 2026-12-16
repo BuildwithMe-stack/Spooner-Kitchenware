@@ -1,6 +1,7 @@
 import { BookOpen, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { HomeCatalogue } from "@/components/HomeCatalogue";
+import { InstagramFeed } from "@/components/InstagramFeed";
 import { KitchenExplorer } from "@/components/KitchenExplorer";
 import { phoneNumber, whatsAppCatalogueUrl, whatsAppUrl } from "@/lib/data";
 
@@ -30,6 +31,8 @@ export default function HomePage() {
       <section className="explore-section" aria-label="Shop the kitchen">
         <KitchenExplorer />
       </section>
+
+      <InstagramFeed />
 
       <section className="order-band" aria-labelledby="order-band-title">
         <div>
