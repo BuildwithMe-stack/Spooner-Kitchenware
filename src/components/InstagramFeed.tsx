@@ -13,8 +13,13 @@ function processEmbeds() {
   (window as InstagramWindow).instgrm?.Embeds.process();
 }
 
-/** Strips tracking parameters so Instagram gets a clean permalink. */
+/**
+ * Turns any copied post link into the plain permalink the embed expects:
+ * drops tracking parameters and the "/username" Instagram adds to some links.
+ */
 function permalink(url: string) {
+  const match = url.match(/\/(p|reel|tv)\/([\w-]+)/);
+  if (match) return `https://www.instagram.com/${match[1]}/${match[2]}/`;
   const clean = url.split("?")[0];
   return clean.endsWith("/") ? clean : `${clean}/`;
 }

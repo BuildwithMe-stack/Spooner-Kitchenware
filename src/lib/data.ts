@@ -51,7 +51,11 @@ export const instagramProfileUrl = `https://www.instagram.com/${instagramHandle}
  * While this list is empty, the section shows placeholder tiles that link
  * to the profile instead.
  */
-export const instagramPosts: string[] = [];
+export const instagramPosts: string[] = [
+  "https://www.instagram.com/reel/DgHnf6XIgfB/",
+  "https://www.instagram.com/reel/Df9sTdNIcgc/",
+  "https://www.instagram.com/reel/Df1hI-WI6Jz/"
+];
 
 export const categories: Category[] = [
   {
