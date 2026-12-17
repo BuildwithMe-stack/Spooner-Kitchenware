@@ -530,6 +530,11 @@ h3 {
   .instagram-placeholder:nth-child(n + 2) {
     display: none;
   }
+
+  /* Keep the phone page short: show the three newest posts only. */
+  .instagram-post:nth-child(n + 4) {
+    display: none;
+  }
 }
 
 /* ---------- Product tiles ---------- */
