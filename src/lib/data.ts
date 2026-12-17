@@ -54,7 +54,10 @@ export const instagramProfileUrl = `https://www.instagram.com/${instagramHandle}
 export const instagramPosts: string[] = [
   "https://www.instagram.com/reel/DgHnf6XIgfB/",
   "https://www.instagram.com/reel/Df9sTdNIcgc/",
-  "https://www.instagram.com/reel/Df1hI-WI6Jz/"
+  "https://www.instagram.com/reel/Df1hI-WI6Jz/",
+  "https://www.instagram.com/p/DfWqAHwIpQ5/",
+  "https://www.instagram.com/reel/Derkjn4Iwp_/",
+  "https://www.instagram.com/reel/Dei7513oW4s/"
 ];
 
 export const categories: Category[] = [
