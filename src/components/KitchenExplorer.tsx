@@ -8,6 +8,7 @@ import { useCommerce } from "@/lib/commerce";
 import {
   categories,
   formatPrice,
+  isPriceOnRequest,
   locationName,
   products,
   whatsAppCatalogueUrl,
@@ -282,8 +283,15 @@ function PanelItem({ product, index }: { product: Product; index: number }) {
         <Link href={`/product/${product.slug}`}>
           <strong>{product.name}</strong>
         </Link>
-        <span className="price-tag">{formatPrice(price)}</span>
+        <span className="price-tag">
+          {isPriceOnRequest(product) ? "Ask for price" : formatPrice(price)}
+        </span>
       </div>
+      {isPriceOnRequest(product) ? (
+        <Link href={`/product/${product.slug}`} className="card-add">
+          View
+        </Link>
+      ) : (
       <button
         type="button"
         className={`card-add ${added ? "is-added" : ""}`}
@@ -297,6 +305,7 @@ function PanelItem({ product, index }: { product: Product; index: number }) {
         {added ? <Check aria-hidden="true" size={16} /> : <Plus aria-hidden="true" size={16} />}
         {added ? "Added" : "Add"}
       </button>
+      )}
     </li>
   );
 }

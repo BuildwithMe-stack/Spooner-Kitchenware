@@ -4154,3 +4154,26 @@ legend {
     transition: none;
   }
 }
+
+/* Product photo gallery: clickable thumbnails */
+.gallery-thumbs button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  padding: 0;
+}
+
+.gallery-thumbs button.is-active img {
+  border-color: currentColor;
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.gallery-thumbs:has(> :nth-child(5)) {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.product-detail-actions.is-on-request {
+  grid-template-columns: 1fr;
+}

@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCommerce } from "@/lib/commerce";
-import { formatPrice, whatsAppUrl, type Product } from "@/lib/data";
+import { formatPrice, isPriceOnRequest, whatsAppUrl, type Product } from "@/lib/data";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addToCart, isWishlisted, toggleWishlist } = useCommerce();
   const price = product.salePrice ?? product.price;
   const wished = isWishlisted(product.id);
+  const onRequest = isPriceOnRequest(product);
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function ProductCard({ product }: { product: Product }) {
           />
         </Link>
         {product.badge ? <span className="product-badge">{product.badge}</span> : null}
+        {onRequest ? null : (
         <button
           className={`tile-add ${added ? "is-added" : ""}`}
           type="button"
@@ -45,6 +47,7 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {added ? <Check aria-hidden="true" size={16} /> : <Plus aria-hidden="true" size={18} />}
         </button>
+        )}
       </div>
       <div className="product-card-body">
         <div className="card-title-row">
@@ -62,11 +65,13 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
         <div className="price-row">
-          <strong className="price-tag">{formatPrice(price)}</strong>
+          <strong className="price-tag">{onRequest ? "Ask for price" : formatPrice(price)}</strong>
           {product.salePrice ? <s>{formatPrice(product.price)}</s> : null}
         </div>
-        <small className={`stock-label ${product.stock < 10 ? "is-low" : ""}`}>
-          {product.stock <= 0
+        <small className={`stock-label ${!onRequest && product.stock < 10 ? "is-low" : ""}`}>
+          {onRequest
+            ? "Available to order"
+            : product.stock <= 0
             ? "Out of stock"
             : product.stock < 10
               ? `Only ${product.stock} left`
@@ -74,7 +79,9 @@ export function ProductCard({ product }: { product: Product }) {
         </small>
         <a
           className="card-whatsapp"
-          href={`${whatsAppUrl}?text=${encodeURIComponent(`Hi Spooner, I'd like to order: ${product.name} (${product.sku})`)}`}
+          href={`${whatsAppUrl}?text=${encodeURIComponent(onRequest
+              ? `Hi Spooner, what is the price of: ${product.name} (${product.sku})?`
+              : `Hi Spooner, I'd like to order: ${product.name} (${product.sku})`)}`}
         >
           Order on WhatsApp
         </a>

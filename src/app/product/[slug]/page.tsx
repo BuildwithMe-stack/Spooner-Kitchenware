@@ -1,12 +1,13 @@
 import { CheckCircle2, Star, Truck } from "lucide-react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ProductActions } from "@/components/ProductActions";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductGallery } from "@/components/ProductGallery";
 import {
   formatPrice,
   getProduct,
   getRelatedProducts,
+  isPriceOnRequest,
   products
 } from "@/lib/data";
 
@@ -39,49 +40,34 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const related = getRelatedProducts(product);
   const price = product.salePrice ?? product.price;
+  const onRequest = isPriceOnRequest(product);
+  // Own photos first; older listings without a gallery borrow related shots.
+  const images = product.gallery
+    ? [product.image, ...product.gallery]
+    : [product.image, ...related.slice(0, 3).map((item) => item.image)];
 
   return (
     <>
       <section className="product-detail">
-        <div className="product-gallery">
-          <Image
-            alt={product.name}
-            className="product-main-image"
-            src={product.image}
-            width={760}
-            height={760}
-            priority
-          />
-          <div className="gallery-thumbs">
-            {[product.image, ...related.slice(0, 3).map((item) => item.image)].map(
-              (image, index) => (
-                <Image
-                  alt=""
-                  key={`${image}-${index}`}
-                  src={image}
-                  width={110}
-                  height={110}
-                />
-              )
-            )}
-          </div>
-        </div>
+        <ProductGallery name={product.name} images={images} />
 
         <div className="product-info">
           <span className="eyebrow">{product.category}</span>
           <h1>{product.name}</h1>
+          {product.reviewCount > 0 ? (
           <div className="rating-row">
             <Star aria-hidden="true" size={17} fill="currentColor" />
             <span>{product.rating.toFixed(1)}</span>
             <small>{product.reviewCount} reviews</small>
           </div>
+          ) : null}
           <div className="detail-price">
-            <strong>{formatPrice(price)}</strong>
+            <strong>{onRequest ? "Price on request" : formatPrice(price)}</strong>
             {product.salePrice ? <span>{formatPrice(product.price)}</span> : null}
           </div>
           <div className="availability">
             <CheckCircle2 aria-hidden="true" size={19} />
-            <span>{product.stock} in stock</span>
+            <span>{onRequest ? "Available to order" : `${product.stock} in stock`}</span>
           </div>
           <p>{product.description}</p>
           <ProductActions product={product} />
@@ -105,10 +91,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </article>
           <article>
             <h2>Reviews</h2>
+            {product.reviewCount > 0 ? (
             <p>
               Customers rate this product {product.rating.toFixed(1)} out of 5
               from {product.reviewCount} reviews.
             </p>
+            ) : (
+              <p>No reviews yet.</p>
+            )}
           </article>
           <article>
             <h2>Specifications</h2>
