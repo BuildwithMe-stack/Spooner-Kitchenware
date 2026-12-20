@@ -26,6 +26,8 @@ export type Product = {
   reviewCount: number;
   stock: number;
   image: string;
+  /** Extra photos shown on the product page, after `image`. */
+  gallery?: string[];
   badge?: string;
   description: string;
   specifications: string[];
@@ -94,6 +96,12 @@ export const categories: Category[] = [
     slug: "restaurant-supplies",
     image: "/images/cookware.png",
     description: "Bulk cookware, service ware, prep tools, and wholesale-ready supplies."
+  },
+  {
+    name: "Flasks & Bottles",
+    slug: "flasks-bottles",
+    image: "/images/products/vacuum-flask-gift-set/1.webp",
+    description: "Vacuum flasks, travel bottles, gift sets, and Arabic coffee and tea flasks."
   }
 ];
 
@@ -369,6 +377,172 @@ export const products: Product[] = [
     delivery: "Trade quantities available on request.",
     tags: ["cutlery", "restaurant", "service"],
     isBestSeller: true
+  },
+  // Products below come from the owner's own photos. Prices, stock, and
+  // ratings are not confirmed yet, so price 0 means "ask for price" and
+  // the site hides cart buttons, ratings, and stock counts for them.
+  {
+    id: "prd-013",
+    slug: "green-granite-cookware-set",
+    name: "Green Granite Cookware Set with Gold Handles",
+    sku: "SPN-CW-101",
+    category: "Pots & Pans",
+    brand: "Assorted",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/green-granite-cookware-set/1.webp",
+    badge: "New",
+    description:
+      "A green granite-finish cookware set with gold-tone handles: casserole pots with lids and a matching frying pan.",
+    specifications: [
+      "Casserole pots in graduated sizes with lids",
+      "Matching frying pan",
+      "Green granite-effect coating",
+      "Gold-tone handles and lid knobs"
+    ],
+    delivery: "Ask on WhatsApp for price, availability, and delivery.",
+    tags: ["cookware", "pots", "pans", "granite", "set", "gold"],
+    isNew: true
+  },
+  {
+    id: "prd-014",
+    slug: "vacuum-flask-gift-set",
+    name: "Vacuum Flask Gift Set with 2 Cups",
+    sku: "SPN-FL-101",
+    category: "Flasks & Bottles",
+    brand: "Assorted",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/vacuum-flask-gift-set/1.webp",
+    gallery: [
+      "/images/products/vacuum-flask-gift-set/2.webp",
+      "/images/products/vacuum-flask-gift-set/3.webp"
+    ],
+    badge: "Gift Set",
+    description:
+      "A 500ml vacuum bottle with two stainless steel cups, packed in a gift box. A ready-made present for tea and coffee lovers.",
+    specifications: [
+      "500ml vacuum bottle",
+      "Two stainless steel cups",
+      "Presented in a gift box",
+      "Colours: green, black, navy blue, and grey"
+    ],
+    delivery: "Ask on WhatsApp for price, colours in stock, and delivery.",
+    tags: ["flask", "vacuum", "bottle", "gift", "cups", "thermos"],
+    isNew: true
+  },
+  {
+    id: "prd-015",
+    slug: "bangda-travel-vacuum-flask",
+    name: "Bangda Travel Vacuum Flask with Strap",
+    sku: "SPN-FL-102",
+    category: "Flasks & Bottles",
+    brand: "Bangda",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/bangda-travel-vacuum-flask/1.webp",
+    gallery: [
+      "/images/products/bangda-travel-vacuum-flask/2.webp",
+      "/images/products/bangda-travel-vacuum-flask/3.webp",
+      "/images/products/bangda-travel-vacuum-flask/4.webp"
+    ],
+    badge: "New",
+    description:
+      "A large stainless steel travel flask with a carry handle and adjustable shoulder strap, for trips, sports, and long days out.",
+    specifications: [
+      "Stainless steel vacuum flask",
+      "Adjustable shoulder strap and carry handle",
+      "Screw-on cup lid",
+      "Colours: green, stainless steel, and black"
+    ],
+    delivery: "Ask on WhatsApp for price, colours in stock, and delivery.",
+    tags: ["flask", "vacuum", "travel", "bottle", "thermos", "bangda"],
+    isNew: true
+  },
+  {
+    id: "prd-016",
+    slug: "gold-beaded-glass-charger-plate",
+    name: "Glass Charger Plate with Gold Beaded Rim",
+    sku: "SPN-PL-101",
+    category: "Plates",
+    brand: "Assorted",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/gold-beaded-glass-charger-plate/1.webp",
+    description:
+      "A clear glass charger plate finished with a gold beaded rim, for weddings, events, and dressed-up dinner tables.",
+    specifications: [
+      "Clear glass",
+      "Gold beaded rim",
+      "Sits under dinner plates as a table setting base"
+    ],
+    delivery: "Bulk quantities for events available. Ask on WhatsApp for price.",
+    tags: ["charger plate", "plates", "glass", "gold", "events", "wedding"],
+    isNew: true
+  },
+  {
+    id: "prd-017",
+    slug: "gold-speckled-glass-charger-plate",
+    name: "Glass Charger Plate with Gold Speckled Rim",
+    sku: "SPN-PL-102",
+    category: "Plates",
+    brand: "Assorted",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/gold-speckled-glass-charger-plate/1.webp",
+    gallery: [
+      "/images/products/gold-speckled-glass-charger-plate/2.webp",
+      "/images/products/gold-speckled-glass-charger-plate/3.webp"
+    ],
+    description:
+      "A clear glass charger plate with a textured, gold-speckled rim that adds sparkle to any table setting.",
+    specifications: [
+      "Clear glass",
+      "Textured rim with gold speckles",
+      "Sits under dinner plates as a table setting base"
+    ],
+    delivery: "Bulk quantities for events available. Ask on WhatsApp for price.",
+    tags: ["charger plate", "plates", "glass", "gold", "events", "wedding"],
+    isNew: true
+  },
+  {
+    id: "prd-018",
+    slug: "arabic-dallah-vacuum-flask",
+    name: "Arabic Dallah Vacuum Flask 1.0L",
+    sku: "SPN-FL-103",
+    category: "Flasks & Bottles",
+    brand: "DayDays",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/arabic-dallah-vacuum-flask/1.webp",
+    gallery: [
+      "/images/products/arabic-dallah-vacuum-flask/2.webp",
+      "/images/products/arabic-dallah-vacuum-flask/3.webp"
+    ],
+    badge: "New",
+    description:
+      "A white and gold Arabic-style dallah vacuum flask that keeps tea and coffee hot and looks beautiful on the table.",
+    specifications: [
+      "1.0 litre vacuum flask",
+      "White body with ornate gold pattern",
+      "Gold trim, also available with silver trim",
+      "Comes boxed"
+    ],
+    delivery: "Ask on WhatsApp for price, finishes in stock, and delivery.",
+    tags: ["flask", "dallah", "vacuum", "tea", "coffee", "arabic", "thermos"],
+    isNew: true
   }
 ];
 
@@ -476,6 +650,11 @@ export function formatPrice(value: number) {
     currency: "KES",
     maximumFractionDigits: 0
   }).format(value);
+}
+
+/** Products without a confirmed price are ordered on WhatsApp only. */
+export function isPriceOnRequest(product: Product) {
+  return product.price <= 0;
 }
 
 export function getProduct(slug: string) {
