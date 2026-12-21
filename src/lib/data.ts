@@ -543,6 +543,33 @@ export const products: Product[] = [
     delivery: "Ask on WhatsApp for price, finishes in stock, and delivery.",
     tags: ["flask", "dallah", "vacuum", "tea", "coffee", "arabic", "thermos"],
     isNew: true
+  },
+  {
+    id: "prd-019",
+    slug: "black-granite-cookware-set",
+    name: "Black Granite Cookware Set with Wood-Look Handles",
+    sku: "SPN-CW-102",
+    category: "Pots & Pans",
+    brand: "JIO",
+    price: 0,
+    rating: 0,
+    reviewCount: 0,
+    stock: 1,
+    image: "/images/products/black-granite-cookware-set/1.webp",
+    badge: "New",
+    description:
+      "A black granite-coated non-stick cookware set with wood-look handles: five casserole pots with glass lids, plus a utensil set on a stand, pot holders, and an apron.",
+    specifications: [
+      "5 casserole pots in graduated sizes, including a shallow one",
+      "Glass lids with wood-look knobs",
+      "Black granite non-stick coating",
+      "Wood-look side handles",
+      "Comes with a utensil set on a rotating stand",
+      "2 silicone pot holders and an apron included"
+    ],
+    delivery: "Ask on WhatsApp for price, availability, and delivery.",
+    tags: ["cookware", "pots", "casserole", "granite", "non-stick", "set", "black", "jio"],
+    isNew: true
   }
 ];
 
